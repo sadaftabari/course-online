@@ -1,4 +1,4 @@
-import { axiosInstance } from "../../../New folder/src/Services/interceptor";
+import { axiosInstance } from "./interceptor";
 
 async function postEmailForResetPass(email) {
     try {
