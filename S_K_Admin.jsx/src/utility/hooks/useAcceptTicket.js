@@ -1,0 +1,16 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { acceptTicket } from "../../services/acceptTicket";
+
+export const useAcceptTicket = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (ticketId) => acceptTicket(ticketId),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["allTickets"],
+      });
+    },
+  });
+};
