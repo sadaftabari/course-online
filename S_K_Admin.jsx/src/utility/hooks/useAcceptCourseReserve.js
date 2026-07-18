@@ -9,7 +9,7 @@ export const useAcceptCourseReserve = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["UserDetails"],
+        queryKey: ["courseReserve"],
        
       });
     },

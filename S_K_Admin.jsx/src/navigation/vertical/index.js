@@ -164,6 +164,13 @@ export default [
   
     ],
   },
+   {
+    id: "calender",
+    title: "  مدیزیت گروه های ادمین  ",
+    icon: <MessageSquare size={20} />,
+    navLink: "/AdminGroups",
+ 
+  },
   {
     id: "calender",
     title: "  تقویم  ",
