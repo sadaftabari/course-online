@@ -105,11 +105,18 @@ console.log("courseComments", courseComments);
         <TabPane tabId="1">
           <Card className="shadow-sm border-0">
             <CardHeader>توضیح دوره</CardHeader>
-            <CardBody>
-              <p className="mb-0">
-                {course?.describe || "توضیحی ثبت نشده است"}
-              </p>
-            </CardBody>
+    <CardBody>
+  {course?.describe ? (
+    <div
+      className="ql-editor"
+      dangerouslySetInnerHTML={{
+        __html: course.describe,
+      }}
+    />
+  ) : (
+    <p className="mb-0">توضیحی ثبت نشده است</p>
+  )}
+</CardBody>
           </Card>
         </TabPane>
 

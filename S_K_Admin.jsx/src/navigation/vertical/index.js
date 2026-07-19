@@ -166,7 +166,7 @@ export default [
   },
    {
     id: "calender",
-    title: "  مدیزیت گروه های ادمین  ",
+    title: "  مدیریت گروه های ادمین  ",
     icon: <MessageSquare size={20} />,
     navLink: "/AdminGroups",
  

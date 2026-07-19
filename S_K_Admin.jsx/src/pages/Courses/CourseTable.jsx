@@ -3,11 +3,15 @@ import { Fragment, useState, forwardRef, useEffect, useMemo, useRef } from 'reac
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
+import Stepper from 'bs-stepper'
+import 'bs-stepper/dist/css/bs-stepper.min.css'
 
 // ** Third Party Components
 import ReactPaginate from 'react-paginate'
 import DataTable from 'react-data-table-component'
-import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus, X, MoreVertical, Archive, Trash, Edit, Eye } from 'react-feather'
+import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus, X, MoreVertical, Archive, Trash, Edit, Eye, Check } from 'react-feather'
 
 // ** Reactstrap Imports
 import {
@@ -37,21 +41,75 @@ import { SuccessModal } from './SuccessModal';
 import { generateCourseDescription } from '../../services/generateWithAI';
 import toast from 'react-hot-toast';
 
-// ====================================================
-// ** وضعیت دوره بر اساس active بودنش
-// ====================================================
+const quillModules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline"],
+    [{ color: [] }, { background: [] }],
+    [{ list: "ordered" }, { list: "bullet" }],
+    ["link"],
+    ["clean"],
+  ],
+};
+
+const quillFormats = [
+  "header",
+  "bold",
+  "italic",
+  "underline",
+  "color",
+  "background",
+  "list",
+  "bullet",
+  "link",
+];
 const statusObj = {
   active: { title: 'فعال', color: 'light-success' },
   inactive: { title: 'غیرفعال', color: 'light-danger' }
 }
 
-// ====================================================
-// ** فرم داخلی مودال (به‌صورت کامپوننت جدا تا هوک‌ها top-level باشن)
-// ====================================================
-const AddNewModalForm = ({ data, setFieldValue, isSubmitting, values, handleModal }) => {
+const stepFieldsMap = {
+  0: ['Title', 'TeacherId', 'StatusId', 'CourseTypeId', 'CourseLvlId'],
+  1: ['TremId', 'ClassId', 'Capacity', 'Cost', 'SessionNumber', 'CurrentCoursePaymentNumber'],
+  2: ['UniqeUrlString', 'ShortLink', 'GoogleTitle', 'GoogleSchema'],
+  3: ['Describe', 'MiniDescribe', 'inputFile', 'StartTime', 'EndTime']
+}
+
+const steps = [
+  { title: 'اطلاعات اصلی', subtitle: 'عنوان، مدرس و وضعیت' },
+  { title: 'جزئیات دوره', subtitle: 'ترم، کلاس، ظرفیت و قیمت' },
+  { title: 'لینک و سئو', subtitle: 'لینک یکتا و اطلاعات گوگل' },
+  { title: 'توضیحات و زمان‌بندی', subtitle: 'توضیح، تصویر و تاریخ' }
+]
+
+const AddNewModalForm = ({
+  data,
+  setFieldValue,
+  isSubmitting,
+  values,
+  errors,
+  touched,
+  setTouched,
+  validateForm,
+  handleModal
+}) => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiLoadingMini, setAiLoadingMini] = useState(false);
-console.log(34,values);
+  const [activeStep, setActiveStep] = useState(0);
+
+  const stepperRef = useRef(null);
+  const stepperInstance = useRef(null);
+
+  useEffect(() => {
+    stepperInstance.current = new Stepper(stepperRef.current, {
+      linear: false, // چون خودمون validation رو دستی مدیریت می‌کنیم
+      animation: true
+    });
+
+    return () => {
+      if (stepperInstance.current) stepperInstance.current.destroy();
+    }
+  }, []);
 
   const handleGenerateDescribe = async () => {
     if (!values.Title) {
@@ -85,196 +143,246 @@ console.log(34,values);
     }
   };
 
+  const handleNext = async () => {
+    const formErrors = await validateForm();
+    const currentFields = stepFieldsMap[activeStep];
+    const hasError = currentFields.some(field => formErrors[field]);
+
+    if (hasError) {
+      const touchedFields = {};
+      currentFields.forEach(field => { touchedFields[field] = true });
+      setTouched({ ...touched, ...touchedFields });
+      toast.error("لطفا فیلدهای الزامی این مرحله را تکمیل کنید");
+      return;
+    }
+
+    const nextStep = activeStep + 1;
+    setActiveStep(nextStep);
+    stepperInstance.current.next();
+  };
+
+  const handlePrev = () => {
+    const prevStep = activeStep - 1;
+    setActiveStep(prevStep);
+    stepperInstance.current.previous();
+  };
+
+  const isLastStep = activeStep === steps.length - 1;
+
   return (
     <Form>
       <ModalBody>
-        <Row className="g-2">
-          <Col md='6' >
-            <Label>عکس دوره</Label>
-            <Input
-              type="file"
-              onChange={(event) => {
-                setFieldValue("inputFile", event.currentTarget.files[0]);
-              }}
-            />
-          </Col>
+        <div className='bs-stepper wizard-modern' ref={stepperRef}>
+          <div className='bs-stepper-header'>
+            {steps.map((step, index) => (
+              <Fragment key={index}>
+                <div className={`step ${activeStep === index ? 'active' : ''} ${activeStep > index ? 'crossed' : ''}`}>
+                  <button type='button' className='step-trigger'>
+                    <span className='bs-stepper-circle'>
+                      {activeStep > index ? <Check size={16} /> : index + 1}
+                    </span>
+                    <span className='bs-stepper-label ms-50'>
+                      <span className='bs-stepper-title'>{step.title}</span>
+                      <span className='bs-stepper-subtitle d-block small text-muted'>{step.subtitle}</span>
+                    </span>
+                  </button>
+                </div>
+                {index !== steps.length - 1 && <div className='line' />}
+              </Fragment>
+            ))}
+          </div>
 
-          <Col md="6">
-            <Label>عنوان دوره</Label>
-            <Field name="Title" as={Input} />
-            <ErrorMessage name="Title" component="div" className="text-danger mt-1 small" />
-          </Col>
+          <div className='bs-stepper-content'>
+            <div className={`content ${activeStep === 0 ? 'active dstepper-block' : ''}`}>
+              <Row className="g-2">
+                <Col md="12">
+                  <Label>عنوان دوره</Label>
+                  <Field name="Title" as={Input} />
+                  <ErrorMessage name="Title" component="div" className="text-danger mt-1 small" />
+                </Col>
 
-          <Col md="6">
-            <Label>مدرس</Label>
-            <Field name="TeacherId" as={Input} type="select">
-              <option value="">انتخاب مدرس</option>
-              {data?.teachers?.map(item => (
-                <option key={item.teacherId} value={item.teacherId}>
-                  {item.fullName}
-                </option>
-              ))}
-            </Field>
-            <ErrorMessage name="TeacherId" component="div" className="text-danger mt-1 small" />
-          </Col>
+                <Col md="6">
+                  <Label>مدرس</Label>
+                  <Field name="TeacherId" as={Input} type="select">
+                    <option value="">انتخاب مدرس</option>
+                    {data?.teachers?.map(item => (
+                      <option key={item.teacherId} value={item.teacherId}>
+                        {item.fullName}
+                      </option>
+                    ))}
+                  </Field>
+                  <ErrorMessage name="TeacherId" component="div" className="text-danger mt-1 small" />
+                </Col>
 
-          <Col md="6">
-            <Label>وضعیت دوره</Label>
-            <Field name="StatusId" as={Input} type="select">
-              <option value="">انتخاب وضعیت</option>
-              {data?.statusDtos?.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.statusName}
-                </option>
-              ))}
-            </Field>
-          </Col>
+                <Col md="6">
+                  <Label>وضعیت دوره</Label>
+                  <Field name="StatusId" as={Input} type="select">
+                    <option value="">انتخاب وضعیت</option>
+                    {data?.statusDtos?.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.statusName}
+                      </option>
+                    ))}
+                  </Field>
+                  <ErrorMessage name="StatusId" component="div" className="text-danger mt-1 small" />
+                </Col>
 
-          <Col md="6">
-            <Label>نوع دوره</Label>
-            <Field name="CourseTypeId" as={Input} type="select">
-              <option value="">انتخاب نوع</option>
-              {data?.courseTypeDtos?.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.typeName}
-                </option>
-              ))}
-            </Field>
-          </Col>
+                <Col md="6">
+                  <Label>نوع دوره</Label>
+                  <Field name="CourseTypeId" as={Input} type="select">
+                    <option value="">انتخاب نوع</option>
+                    {data?.courseTypeDtos?.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.typeName}
+                      </option>
+                    ))}
+                  </Field>
+                </Col>
 
-          <Col md="6">
-            <Label>سطح دوره</Label>
-            <Field name="CourseLvlId" as={Input} type="select">
-              <option value="">انتخاب سطح</option>
-              {data?.courseLevelDtos?.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.levelName}
-                </option>
-              ))}
-            </Field>
-            <ErrorMessage name="CourseLvlId" component="div" className="text-danger mt-1 small" />
-          </Col>
-
-          <Col md="6">
-            <Label>ترم</Label>
-            <Field name="TremId" as={Input} type="select">
-              <option value="">انتخاب ترم</option>
-              {data?.termDtos?.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.termName}
-                </option>
-              ))}
-            </Field>
-          </Col>
-
-          <Col md="6">
-            <Label>کلاس</Label>
-            <Field name="ClassId" as={Input} type="select">
-              <option value="">انتخاب کلاس</option>
-              {data?.classRoomDtos?.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.classRoomName}
-                </option>
-              ))}
-            </Field>
-          </Col>
-
-          <Col md="6">
-            <Label>ظرفیت</Label>
-            <Field name="Capacity" as={Input} type="number" />
-          </Col>
-
-          <Col md="6">
-            <Label>قیمت</Label>
-            <Field name="Cost" as={Input} type="number" />
-          </Col>
-
-          <Col md="6">
-            <Label>تعداد جلسات</Label>
-            <Field name="SessionNumber" as={Input} />
-          </Col>
-
-          <Col md="6">
-            <Label>شماره پرداخت</Label>
-            <Field name="CurrentCoursePaymentNumber" as={Input} type="number" />
-          </Col>
-
-          <Col md="6">
-            <Label>لینک یکتا</Label>
-            <Field name="UniqeUrlString" as={Input} />
-          </Col>
-
-          <Col md="6">
-            <Label>لینک کوتاه</Label>
-            <Field name="ShortLink" as={Input} />
-          </Col>
-
-          <Col md="6">
-            <Label>شروع دوره</Label>
-            <Field name="StartTime" as={Input} type="datetime-local" />
-            <ErrorMessage
-              name="StartTime"
-              component="div"
-              className="text-danger mt-1"
-            />
-          </Col>
-
-          <Col md="6">
-            <Label>پایان دوره</Label>
-            <Field name="EndTime" as={Input} type="datetime-local" />
-            <ErrorMessage
-              name="EndTime"
-              component="div"
-              className="text-danger mt-1"
-            />
-          </Col>
-
-          {/* توضیح کوتاه با دکمه‌ی تولید AI */}
-          <Col md="12">
-            <div className="d-flex justify-content-between align-items-center">
-              <Label className="mb-0">توضیح کوتاه</Label>
-              <Button
-                type="button"
-                size="sm"
-                color="info"
-                outline
-                disabled={aiLoadingMini}
-                onClick={handleGenerateMiniDescribe}
-              >
-                {aiLoadingMini ? "در حال تولید..." : "✨ تولید با AI"}
-              </Button>
+                <Col md="6">
+                  <Label>سطح دوره</Label>
+                  <Field name="CourseLvlId" as={Input} type="select">
+                    <option value="">انتخاب سطح</option>
+                    {data?.courseLevelDtos?.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.levelName}
+                      </option>
+                    ))}
+                  </Field>
+                  <ErrorMessage name="CourseLvlId" component="div" className="text-danger mt-1 small" />
+                </Col>
+              </Row>
             </div>
-            <Field name="MiniDescribe" as={Input} />
-          </Col>
 
-          {/* توضیحات کامل با دکمه‌ی تولید AI */}
-          <Col md="12">
-            <div className="d-flex justify-content-between align-items-center">
-              <Label className="mb-0">توضیحات</Label>
-              <Button
-                type="button"
-                size="sm"
-                color="info"
-                outline
-                disabled={aiLoading}
-                onClick={handleGenerateDescribe}
-              >
-                {aiLoading ? "در حال تولید..." : "✨ تولید با AI"}
-              </Button>
+            {/* مرحله ۲ */}
+            <div className={`content ${activeStep === 1 ? 'active dstepper-block' : ''}`}>
+              <Row className="g-2">
+                <Col md="6">
+                  <Label>ترم</Label>
+                  <Field name="TremId" as={Input} type="select">
+                    <option value="">انتخاب ترم</option>
+                    {data?.termDtos?.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.termName}
+                      </option>
+                    ))}
+                  </Field>
+                </Col>
+
+                <Col md="6">
+                  <Label>کلاس</Label>
+                  <Field name="ClassId" as={Input} type="select">
+                    <option value="">انتخاب کلاس</option>
+                    {data?.classRoomDtos?.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.classRoomName}
+                      </option>
+                    ))}
+                  </Field>
+                </Col>
+
+                <Col md="6">
+                  <Label>ظرفیت</Label>
+                  <Field name="Capacity" as={Input} type="number" />
+                </Col>
+
+                <Col md="6">
+                  <Label>قیمت</Label>
+                  <Field name="Cost" as={Input} type="number" />
+                </Col>
+
+                <Col md="6">
+                  <Label>تعداد جلسات</Label>
+                  <Field name="SessionNumber" as={Input} />
+                </Col>
+
+                <Col md="6">
+                  <Label>شماره پرداخت</Label>
+                  <Field name="CurrentCoursePaymentNumber" as={Input} type="number" />
+                </Col>
+              </Row>
             </div>
-            <Field name="Describe" as={Input} type="textarea" rows={4} />
-          </Col>
 
-          <Col md="6">
-            <Label>Google Title</Label>
-            <Field name="GoogleTitle" as={Input} />
-          </Col>
+            {/* مرحله ۳ */}
+            <div className={`content ${activeStep === 2 ? 'active dstepper-block' : ''}`}>
+              <Row className="g-2">
+                <Col md="6">
+                  <Label>لینک یکتا</Label>
+                  <Field name="UniqeUrlString" as={Input} />
+                </Col>
 
-          <Col md="6">
-            <Label>Google Schema</Label>
-            <Field name="GoogleSchema" as={Input} />
-          </Col>
-        </Row>
+                <Col md="6">
+                  <Label>لینک کوتاه</Label>
+                  <Field name="ShortLink" as={Input} />
+                </Col>
+
+                <Col md="6">
+                  <Label>Google Title</Label>
+                  <Field name="GoogleTitle" as={Input} />
+                </Col>
+
+                <Col md="6">
+                  <Label>Google Schema</Label>
+                  <Field name="GoogleSchema" as={Input} />
+                </Col>
+              </Row>
+            </div>
+
+            {/* مرحله ۴ */}
+            <div className={`content ${activeStep === 3 ? 'active dstepper-block' : ''}`}>
+              <Row className="g-2">
+                <Col md='6' >
+                  <Label>عکس دوره</Label>
+                  <Input
+                    type="file"
+                    onChange={(event) => {
+                      setFieldValue("inputFile", event.currentTarget.files[0]);
+                    }}
+                  />
+                </Col>
+
+                <Col md="6">
+                  <Label>شروع دوره</Label>
+                  <Field name="StartTime" as={Input} type="datetime-local" />
+                  <ErrorMessage name="StartTime" component="div" className="text-danger mt-1" />
+                </Col>
+
+                <Col md="6">
+                  <Label>پایان دوره</Label>
+                  <Field name="EndTime" as={Input} type="datetime-local" />
+                  <ErrorMessage name="EndTime" component="div" className="text-danger mt-1" />
+                </Col>
+
+                <Col md="12">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <Label className="mb-0">توضیح کوتاه</Label>
+                    <Button type="button" size="sm" color="info" outline disabled={aiLoadingMini} onClick={handleGenerateMiniDescribe}>
+                      {aiLoadingMini ? "در حال تولید..." : "✨ تولید با AI"}
+                    </Button>
+                  </div>
+                  <Field name="MiniDescribe" as={Input} />
+                </Col>
+
+                <Col md="12">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <Label className="mb-0">توضیحات</Label>
+                    <Button type="button" size="sm" color="info" outline disabled={aiLoading} onClick={handleGenerateDescribe}>
+                      {aiLoading ? "در حال تولید..." : "✨ تولید با AI"}
+                    </Button>
+                  </div>
+                  <ReactQuill
+                    theme="snow"
+                    value={values.Describe}
+                    onChange={(value) => setFieldValue("Describe", value)}
+                    modules={quillModules}
+                    formats={quillFormats}
+                    placeholder="توضیحات دوره را وارد کنید..."
+                  />
+                </Col>
+              </Row>
+            </div>
+          </div>
+        </div>
       </ModalBody>
 
       <ModalFooter>
@@ -282,13 +390,23 @@ console.log(34,values);
           انصراف
         </Button>
 
-        <Button
-          type="submit"
-          color="primary"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "در حال تایید..." : "ثبت دوره"}
-        </Button>
+        {activeStep > 0 && (
+          <Button type="button" color="light" onClick={handlePrev}>
+            قبلی
+          </Button>
+        )}
+
+        {!isLastStep && (
+          <Button type="button" color="primary" onClick={handleNext}>
+            بعدی
+          </Button>
+        )}
+
+        {isLastStep && (
+          <Button type="submit" color="primary" disabled={isSubmitting}>
+            {isSubmitting ? "در حال تایید..." : "ثبت دوره"}
+          </Button>
+        )}
       </ModalFooter>
     </Form>
   );
@@ -301,8 +419,8 @@ const AddNewModal = ({ open, handleModal, handleAddCourse }) => {
   const validationSchema = Yup.object({
     Title: Yup.string().required("عنوان دوره الزامی است"),
     TeacherId: Yup.string().required("انتخاب مدرس الزامی است"),
-    CourseLvlId: Yup.string().required("سطح دوره الزامی است"),
     StatusId: Yup.string().required("وضعیت دوره الزامی است"),
+    CourseLvlId: Yup.string().required("سطح دوره الزامی است"),
     StartTime: Yup.string().required("تاریخ شروع الزامی است"),
     EndTime: Yup.string().required("تاریخ پایان الزامی است"),
   });
@@ -339,12 +457,16 @@ const AddNewModal = ({ open, handleModal, handleAddCourse }) => {
         validationSchema={validationSchema}
         onSubmit={handleAddCourse}
       >
-        {({ setFieldValue, isSubmitting, values }) => (
+        {({ setFieldValue, isSubmitting, values, errors, touched, setTouched, validateForm }) => (
           <AddNewModalForm
             data={data}
             setFieldValue={setFieldValue}
             isSubmitting={isSubmitting}
             values={values}
+            errors={errors}
+            touched={touched}
+            setTouched={setTouched}
+            validateForm={validateForm}
             handleModal={handleModal}
           />
         )}
@@ -353,6 +475,7 @@ const AddNewModal = ({ open, handleModal, handleAddCourse }) => {
   );
 };
 
+// بقیه CourseTable بدون تغییر باقی می‌مونه...
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef((props, ref) => (
   <div className='form-check'>
