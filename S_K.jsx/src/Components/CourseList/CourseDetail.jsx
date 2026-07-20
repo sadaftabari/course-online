@@ -134,26 +134,26 @@ const CourseDetail = () => {
     }
   };
 
-const handleComment = async ({ title, describe }) => {
-  try {
-    console.log("📤 در حال ارسال کامنت:", { title, describe, courseId: id });
+  const handleComment = async ({ title, describe }) => {
+    try {
+      console.log("📤 در حال ارسال کامنت:", { title, describe, courseId: id });
 
-    const postResult = await PostCourseComment({
-      title,
-      describe,
-      courseId: id,
-    });
+      const postResult = await PostCourseComment({
+        title,
+        describe,
+        courseId: id,
+      });
 
-    console.log("✅ پاسخ سرور بعد از پست کامنت:", postResult);
+      console.log("✅ پاسخ سرور بعد از پست کامنت:", postResult);
 
-    toast.success("کامنت ثبت شد");
+      toast.success("کامنت ثبت شد");
 
-    await fetchComments();
-  } catch (err) {
-    console.log("❌ خطا در پست کامنت:", err);
-    toast.error("خطا در ثبت کامنت");
-  }
-};
+      await fetchComments();
+    } catch (err) {
+      console.log("❌ خطا در پست کامنت:", err);
+      toast.error("خطا در ثبت کامنت");
+    }
+  };
   const handleAddReserve = async () => {
     if (!token) {
       setShowLoginModal(true);
@@ -271,46 +271,46 @@ const handleComment = async ({ title, describe }) => {
     }
   };
 
-const fetchComments = async () => {
-  try {
-    const commentsData = await GetCourseComments(id);
-    const myCommentsData = await GetMyCoursesComments();
+  const fetchComments = async () => {
+    try {
+      const commentsData = await GetCourseComments(id);
+      const myCommentsData = await GetMyCoursesComments();
 
- 
 
-    const sortedComments = [...(commentsData || [])].sort(
-      (a, b) => new Date(b.insertDate) - new Date(a.insertDate)
-    );
-    setComments(sortedComments);
 
-    const myPendingForThisCourse = (myCommentsData.myCommentsDtos || []).filter(
-      (c) =>
-        String(c.courseId) === String(id) &&
-        !c.accept &&
-        !c.parentId
-    );
+      const sortedComments = [...(commentsData || [])].sort(
+        (a, b) => new Date(b.insertDate) - new Date(a.insertDate)
+      );
+      setComments(sortedComments);
 
-    console.log("🟡 بعد از فیلتر courseId/accept/parentId:", myPendingForThisCourse);
+      const myPendingForThisCourse = (myCommentsData.myCommentsDtos || []).filter(
+        (c) =>
+          String(c.courseId) === String(id) &&
+          !c.accept &&
+          !c.parentId
+      );
 
-    const mappedPending = myPendingForThisCourse
-      .map((c) => ({
-        id: c.id,
-        tempId: c.id,
-        title: c.title,
-        describe: c.describe,
-        insertDate: c.date,
-        courseId: c.courseId,
-        isTemp: true,
-      }))
-      .sort((a, b) => new Date(b.insertDate) - new Date(a.insertDate));
+      console.log("🟡 بعد از فیلتر courseId/accept/parentId:", myPendingForThisCourse);
 
-    console.log("🟢 pendingComments نهایی که ست میشه:", mappedPending);
+      const mappedPending = myPendingForThisCourse
+        .map((c) => ({
+          id: c.id,
+          tempId: c.id,
+          title: c.title,
+          describe: c.describe,
+          insertDate: c.date,
+          courseId: c.courseId,
+          isTemp: true,
+        }))
+        .sort((a, b) => new Date(b.insertDate) - new Date(a.insertDate));
 
-    setPendingComments(mappedPending);
-  } catch (error) {
-    console.log("❌ خطا در fetchComments:", error);
-  }
-};
+      console.log("🟢 pendingComments نهایی که ست میشه:", mappedPending);
+
+      setPendingComments(mappedPending);
+    } catch (error) {
+      console.log("❌ خطا در fetchComments:", error);
+    }
+  };
   useEffect(() => {
 
     fetchComments();
@@ -763,9 +763,12 @@ const fetchComments = async () => {
           </div>
           <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 shadow-[0px_0px_40px_0px_#48076814] dark:shadow-[0px_0px_40px_0px_#00000040] mt-3  order-4 md:order-auto" dir="rtl">
             <div className="text-[#9B0EE1] dark:text-[#d07cff] font-bold text-[20px]">توضیحات دوره</div>
-            <div className="text-[#4B4B4B] dark:text-gray-300 p-2 text-[16px] font-semibold">{course.describe}</div>
-
-            {/* بخش نظرات */}
+            <div
+              className="text-[#4B4B4B] dark:text-gray-300 p-2 text-[16px] font-semibold"
+              dangerouslySetInnerHTML={{
+                __html: course?.describe || "توضیحی ثبت نشده است",
+              }}
+            />
             <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 shadow-[0px_0px_40px_0px_#48076814] dark:shadow-[0px_0px_40px_0px_#00000040] mt-4">
               <div className="flex flex-col md:flex-row justify-between items-center mb-5 gap-3">
                 <div className="flex items-center gap-2 flex-row-reverse">

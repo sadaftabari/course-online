@@ -90,7 +90,6 @@ export default function NewsMain({ news }) {
 
       <TabContent activeTab={active}>
 
-        {/* متن خبر */}
 
         <TabPane tabId="1">
           <Card className="shadow-sm border-0">
@@ -112,7 +111,6 @@ export default function NewsMain({ news }) {
           </Card>
         </TabPane>
 
-        {/* SEO */}
 
       <TabPane tabId="2">
   <Card className="shadow-sm border-0">
@@ -158,7 +156,6 @@ export default function NewsMain({ news }) {
   </Card>
 </TabPane>
 
-        {/* آمار */}
 
         <TabPane tabId="3">
           <Card className="shadow-sm border-0">

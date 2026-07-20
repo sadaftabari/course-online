@@ -167,7 +167,6 @@ const toggle = () => {
 
   const pageCount = Math.ceil((totalCount || 0) / rowsOfPage) || 1
 
-  // ** Custom Pagination
   const CustomPagination = () => (
     <ReactPaginate
       previousLabel=''

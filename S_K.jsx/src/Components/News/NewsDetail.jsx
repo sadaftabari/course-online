@@ -493,11 +493,14 @@ const NewsDetail = () => {
             className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 shadow-[0px_0px_40px_0px_#48076814] dark:shadow-[0px_0px_40px_0px_#00000040] mt-3"
             dir="rtl"
           >
-            <div className="text-[#9B0EE1] font-bold text-[20px]">توضیحات دوره</div>
+            <div className="text-[#9B0EE1] font-bold text-[20px]">توضیحات خبر</div>
 
-            <div className="text-[#4B4B4B] dark:text-gray-300 p-2 text-[16px] font-semibold">
-              {news.describe}
-            </div>
+         <div
+  className="text-[#4B4B4B] dark:text-gray-300 p-2 text-[16px] font-semibold"
+  dangerouslySetInnerHTML={{
+    __html: news?.describe || "توضیحی ثبت نشده است",
+  }}
+/>
 
             <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 shadow-[0px_0px_40px_0px_#48076814] dark:shadow-[0px_0px_40px_0px_#00000040] mt-4">
               <div className="flex flex-col md:flex-row justify-between items-center mb-5">

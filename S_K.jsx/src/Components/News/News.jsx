@@ -1,6 +1,6 @@
 import { ChevronDown, LayoutGrid, Menu, Search } from "lucide-react";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import "react-range-slider-input/dist/style.css";
 import DatePicker from "react-multi-date-picker";
@@ -14,13 +14,10 @@ import { GetListNewsCategory } from "../../Services/GetListNewsCategory";
 import RelatedNews from "./RelatedNews";
 
 const newsPerPage = 9;
+const searchPerPage = 8;
 
 const News = () => {
   const [sortBy, setSortBy] = useState("");
-
-  // لیست کامل فقط برای باکس جستجو (دست نخورده)
-  const [topNewList, setTopNewList] = useState([]);
-
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   const [categories, setCategories] = useState([]);
@@ -31,24 +28,13 @@ const News = () => {
   const [endDate, setEndDate] = useState(null);
 
   const [searchText, setSearchText] = useState("");
+  const [debouncedSearchText, setDebouncedSearchText] = useState("");
+  const searchDebounceRef = useRef(null);
 
   const sorts = [
     { title: "جدیدترین", sortingCol: "InsertDate", sortType: "DESC" },
     { title: "قدیمی ترین", sortingCol: "InsertDate", sortType: "ASC" },
   ];
-
-  async function fetchTopNewsForSearch() {
-    try {
-      const news = await GetTopNewsList();
-      setTopNewList(Array.isArray(news) ? news : []);
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-  useEffect(() => {
-    fetchTopNewsForSearch();
-  }, []);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -63,15 +49,15 @@ const News = () => {
     fetchCategories();
   }, []);
 
-  const searchedNews =
-    searchText.trim() === ""
-      ? []
-      : topNewList.filter(
-        (news) =>
-          news.title?.toLowerCase().includes(searchText.toLowerCase()) ||
-          news.describe?.toLowerCase().includes(searchText.toLowerCase()) ||
-          news.keyword?.toLowerCase().includes(searchText.toLowerCase())
-      );
+  useEffect(() => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+    searchDebounceRef.current = setTimeout(() => {
+      setDebouncedSearchText(searchText.trim());
+    }, 500);
+
+    return () => clearTimeout(searchDebounceRef.current);
+  }, [searchText]);
 
   const {
     data,
@@ -79,8 +65,9 @@ const News = () => {
     hasNextPage,
     isFetchingNextPage,
     isLoading: isLoadingTopNews,
+    isFetching, 
   } = useInfiniteQuery({
-    queryKey: ["news", sortBy, selectedCategories],
+    queryKey: ["news", sortBy, selectedCategories, debouncedSearchText],
     queryFn: async ({ pageParam = 1 }) => {
       const selectedSort = sortBy !== "" ? sorts[Number(sortBy)] : null;
 
@@ -95,6 +82,7 @@ const News = () => {
         SortingCol: selectedSort?.sortingCol,
         SortType: selectedSort?.sortType,
         NewsCategoryId: categoryParam,
+        Query: debouncedSearchText || undefined,
       });
 
       return {
@@ -108,15 +96,13 @@ const News = () => {
       const nextPage = allPages.length + 1;
       return nextPage <= totalPages ? nextPage : undefined;
     },
+    placeholderData: (prev) => prev,
   });
-
-  // همه صفحات رو به یک آرایه تخت تبدیل می‌کنیم
   const allNews = useMemo(
     () => data?.pages.flatMap((page) => page.news || []) ?? [],
     [data]
   );
 
-  // ---------- ref برای تشخیص رسیدن به انتهای لیست ----------
   const observerRef = useRef(null);
 
   const handleObserver = useCallback(
@@ -141,8 +127,6 @@ const News = () => {
 
     return () => observer.disconnect();
   }, [handleObserver]);
-
-  // ---------------------------------------------------------
 
   const start = startDate?.toDate?.();
   const end = endDate?.toDate?.();
@@ -173,6 +157,7 @@ const News = () => {
     setStartDate(null);
     setEndDate(null);
   };
+
 
   return (
     <div className="relative">
@@ -219,43 +204,46 @@ const News = () => {
             alt=""
           />
 
-          {searchText.trim() !== "" && (
-            <div
-              className="
-            absolute
-            top-16
-            right-1/2
-            translate-x-1/2
-            w-full
-            md:w-122.5
-            bg-white
-            dark:bg-[#1a1a1a]
-            rounded-xl
-            shadow-[0px_0px_20px_0px_#48076814]
-            dark:shadow-[0px_0px_20px_0px_#00000060]
-            z-50
-            max-h-110
-            overflow-y-auto
-          "
-            >
-              {searchedNews.length > 0 ? (
-                searchedNews.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#222]"
-                  >
-                    <RelatedNews New={item} />
-                  </div>
-                ))
-              ) : (
-                <div className="p-5 text-center text-gray-500 dark:text-gray-400">
-                  خبری پیدا نشد
-                </div>
-              )}
-            </div>
-          )}
+        {debouncedSearchText !== "" && (
+  <div
+    className="
+    absolute
+    top-16
+    right-1/2
+    translate-x-1/2
+    w-full
+    md:w-122.5
+    bg-white
+    dark:bg-[#1a1a1a]
+    rounded-xl
+    shadow-[0px_0px_20px_0px_#48076814]
+    dark:shadow-[0px_0px_20px_0px_#00000060]
+    z-50
+    max-h-110
+    overflow-y-auto
+  "
+  >
+    {isFetching ? (
+      <div className="p-5 text-center text-gray-500 dark:text-gray-400">
+        در حال جستجو...
+      </div>
+    ) : allNews.length > 0 ? (
+      allNews.slice(0, searchPerPage).map((item) => (
+        <div
+          key={item.id}
+          className="p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#222]"
+        >
+          <RelatedNews New={item} />
         </div>
-
+      ))
+    ) : (
+      <div className="p-5 text-center text-gray-500 dark:text-gray-400">
+        خبری پیدا نشد
+      </div>
+    )}
+  </div>
+)}
+        </div>
         <div className="flex flex-row-reverse gap-8">
           <div className="w-1/4 hidden md:block bg-white dark:bg-[#1a1a1a] rounded-2xl p-4 h-fit shadow-[0px_0px_20px_0px_#48076814]">
             <div className="flex justify-between pt-1 px-1 pb-4 border-b border-[#DADADA] dark:border-gray-700">
