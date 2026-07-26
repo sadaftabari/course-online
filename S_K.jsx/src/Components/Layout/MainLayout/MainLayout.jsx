@@ -1,20 +1,40 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, NavLink, Outlet } from "react-router-dom";
-import { User, Menu, X, Phone, Mail, LocateIcon, ChevronDown, LogOut, User2Icon, Home, GraduationCap, Newspaper, Moon, Search, MessageCircle } from "lucide-react";
+import { User, Menu, X, Phone, Mail, LocateIcon, ChevronDown, LogOut, User2Icon, Home, GraduationCap, Newspaper, Moon, Search, MessageCircle, Languages, Bot, Mic, MicOff } from "lucide-react";
 import { useDarkMode } from "../../../Hooks/useDarkMode";
 import { useGetMyNoSeenAlerts } from "../../../Hooks/useGetMyNoSeenAlerts";
 import { useGetUserDetail } from "../../../Hooks/useGetUserDetail";
+import { useTranslation } from "react-i18next";
+import VoiceInput from "../../global/VoiceInput";
 
 const MainLayout = () => {
+  const { t, i18n } = useTranslation();
   const [isDark, setIsDark] = useDarkMode();
   const navigate = useNavigate();
   const [isMobile, setIsMobile] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
+  const [showVoiceInput, setShowVoiceInput] = useState(false);
   const token = localStorage.getItem("jwt");
-  const{data:userData}=useGetUserDetail();
+  const { data: userData } = useGetUserDetail();
+  const [notificationSound, setNotificationSound] = useState(
+    localStorage.getItem("notificationSound") !== "false"
+  );
+  const toggleNotificationSound = () => {
+    const value = !notificationSound;
+
+    setNotificationSound(value);
+    localStorage.setItem("notificationSound", value);
+  };
+  const toggleLanguage = () => {
+    const nextLang = i18n.language === "fa" ? "en" : "fa";
+    i18n.changeLanguage(nextLang);
+    localStorage.setItem("lang", nextLang);
+    document.documentElement.lang = nextLang;
+  };
 
   const handleLogout = () => {
 
@@ -48,9 +68,36 @@ const MainLayout = () => {
     isLoading,
     isError,
   } = useGetMyNoSeenAlerts();
+  console.log("noSeenAlerts", noSeenAlerts);
+
+  const lastAlertId = useRef(null);
+
+  useEffect(() => {
+
+    if (!noSeenAlerts?.length) return;
+
+    const newestAlert = noSeenAlerts[noSeenAlerts.length - 1];
+    console.log("lastAlertId:", lastAlertId.current);
+    console.log("newestAlert:", newestAlert);
+    if (
+      lastAlertId.current &&
+      newestAlert.id !== lastAlertId.current &&
+      notificationSound
+    ) {
+      console.log(999999999);
+
+      const audio = new Audio("/alert2.wav");
+
+      audio.play().catch((err) => {
+        console.log("audio error:", err);
+      });
+    }
+
+    lastAlertId.current = newestAlert.id;
+  }, [noSeenAlerts, notificationSound]);
   return (
     <div className="relative bg-[#F5F5F5] dark:bg-gray-900 transition-colors duration-300 min-h-screen flex flex-col">
-      <header className="flex flex-row-reverse container m-auto gap-3 px-3 md:px-0 md:gap-0 justify-between items-center py-5 bg-[#F5F5F5] dark:bg-gray-900 transition-colors duration-300">
+      <header className="flex  w-full  flex-row-reverse container m-auto gap-3 px-3 md:px-0 md:gap-0 justify-between items-center py-5 bg-[#F5F5F5] dark:bg-gray-900 transition-colors duration-300">
         {!isMobile && (
           <>
             <div>
@@ -66,7 +113,7 @@ const MainLayout = () => {
                 }
                 to="/"
               >
-                خانه
+                {t("header.home")}
               </NavLink>
 
               <NavLink
@@ -77,7 +124,7 @@ const MainLayout = () => {
                 }
                 to="/courses"
               >
-                دوره ها
+                {t("header.courses")}
               </NavLink>
 
               <NavLink
@@ -88,7 +135,7 @@ const MainLayout = () => {
                 }
                 to="/News"
               >
-                اخبار و مقالات
+                {t("header.news")}
               </NavLink>
 
               <NavLink
@@ -99,7 +146,7 @@ const MainLayout = () => {
                 }
                 to="/Teacher"
               >
-                اساتید
+                {t("header.teachers")}
               </NavLink>
 
               <NavLink
@@ -108,84 +155,136 @@ const MainLayout = () => {
                     ? "text-[#9B0EE1] pb-1 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-full after:h-0.5 after:bg-gradient-to-l after:from-[#9B0EE1] after:to-[#F5F5F5]"
                     : "text-black dark:text-gray-200 hover:text-[#9B0EE1] transition-colors"
                 }
-                to="/blogs"
+                to="/aboutUs"
               >
-                ارتباط با ما
+                {t("header.contact")}
               </NavLink>
             </nav>
 
             <div className="relative">
               {!token ? (
-                <button
-                  onClick={() => navigate("/Login")}
-                  className="rounded-2xl font-bold text-white px-6 h-10 bg-[#9B0EE1] hover:bg-[#7a0ab3]"
-                >
-                  ورود / ثبت نام
-                </button>
-              ) : (
-                <div className="relative">
+                <div className="flex items-center gap-2">
                   <button
-                    onClick={() => setOpen(!open)}
-                    className="flex items-center gap-2 bg-white dark:bg-[#4d4c4c] px-2 py-1 rounded-full shadow"
+                    onClick={toggleLanguage}
+                    className="flex items-center gap-2 rounded-2xl border border-[#9B0EE1] bg-white px-3 h-10 text-[#9B0EE1] hover:bg-[#f7ebff] dark:bg-[#1a1a1a] dark:text-white shadow-sm"
+                    title={i18n.language === "fa" ? "Switch to English" : "تغییر به فارسی"}
                   >
-                    <img
-                      src={userData?.currentPictureAddress ? userData.currentPictureAddress : "/user.jfif"}
-                      className="w-9 h-9 rounded-full object-cover"
-                      alt="user"
-                    />
-
-                    <ChevronDown size={18} />
+                    <Languages size={18} />
+                    <span className="font-semibold">{i18n.language === "fa" ? "EN" : "FA"}</span>
+                  </button>
+                  <button
+                    onClick={() => navigate("/Login")}
+                    className="rounded-2xl font-bold text-white px-6 h-10 bg-[#9B0EE1] hover:bg-[#7a0ab3]"
+                  >
+                    {t("header.login")}
                   </button>
 
 
-                  {open && (
-                    <div className="absolute hidden md:block left-0 mt-2 w-52 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg z-50 overflow-hidden">
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={toggleLanguage}
+                    className="flex items-center gap-2 rounded-2xl border border-[#9B0EE1] bg-white px-3 h-10 text-[#9B0EE1] hover:bg-[#f7ebff] dark:bg-[#1a1a1a] dark:text-white shadow-sm"
+                    title={i18n.language === "fa" ? "Switch to English" : "تغییر به فارسی"}
+                  >
+                    <Languages size={18} />
+                    <span className="font-semibold">{i18n.language === "fa" ? "EN" : "FA"}</span>
+                  </button>
 
-                      <button
-                        onClick={() => {
-                          setOpen(false);
-                          navigate("/dashboard");
-                        }}
-                        className="w-full text-right px-4 py-3 flex justify-end gap-2 items-center hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
-                      >
-                        <span>                        پنل کاربری
-                        </span>
-                        <User2Icon />
-                      </button>
+                  <div className="relative">
+                    <button
+                      onClick={() => setOpen(!open)}
+                      className="flex items-center gap-2 bg-white dark:bg-[#4d4c4c] px-2 py-1 rounded-full shadow"
+                    >
+                      <img
+                        src={userData?.currentPictureAddress ? userData.currentPictureAddress : "/user.jfif"}
+                        className="w-9 h-9 rounded-full object-cover"
+                        alt="user"
+                      />
+
+                      <ChevronDown size={18} />
+                    </button>
 
 
-                      <button
-                        onClick={() => {
-                          setOpen(false);
-                          navigate("/dashboard/NotificationsList");
-                        }}
-                        className="w-full flex justify-end gap-2 items-center text-right px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
-                      >
+                    {open && (
+                      <div className="absolute hidden md:block left-0 mt-2 w-52 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg z-50 overflow-hidden">
+
+                        <button
+                          onClick={() => {
+                            setOpen(false);
+                            navigate("/dashboard");
+                          }}
+                          className="w-full text-right px-4 py-3 flex justify-end gap-2 items-center hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
+                        >
+                          <span>{t("header.dashboard")}</span>
+                          <User2Icon />
+                        </button>
 
 
-                        {noSeenAlerts?.length > 0 && (
-                          <span className="bg-red-500 text-white text-xs min-w-5 h-5 px-1 rounded-full flex items-center justify-center">
-                            {noSeenAlerts.length}
+                        <button
+                          onClick={() => {
+                            setOpen(false);
+                            navigate("/dashboard/NotificationsList");
+                          }}
+                          className="w-full flex justify-end gap-2 items-center text-right px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
+                        >
+
+
+                          {noSeenAlerts?.length > 0 && (
+                            <span className="bg-red-500 text-white text-xs min-w-5 h-5 px-1 rounded-full flex items-center justify-center">
+                              {noSeenAlerts.length}
+                            </span>
+                          )}
+                          <span className="flex-1">
+                            {t("header.notifications")}
                           </span>
-                        )}
-                        <span className="flex-1">
-                          نوتیفیکیشن‌ها
-                        </span>
 
-                        <MessageCircle size={18} />
-                      </button>
-                      <button
-                        onClick={() => setOpenLogoutModal(true)}
-                        className="w-full flex justify-end gap-2 items-center  text-right px-4 py-3 text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                      >
-                        <span> خروج از حساب کاربری</span>
-                        <LogOut color="red" />
-                      </button>
+                          <MessageCircle size={18} />
+                        </button>
+                        <button
+                          onClick={() => setOpenLogoutModal(true)}
+                          className="w-full flex justify-end gap-2 items-center  text-right px-4 py-3 text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                        >
+                          <span>{t("header.logout")}</span>
+                          <LogOut color="red" />
+                        </button>
 
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </div>
+                  
+
                 </div>
               )}
+              <button
+                    className="
+                      fixed z-9999 right-5 bottom-4
+                        flex items-center justify-center
+    w-14 h-14
+    rounded-full
+    bg-gradient-to-br from-blue-500 to-cyan-400
+    text-white
+    shadow-xl
+    transition-all
+    duration-300
+    hover:scale-110
+  "
+                    onClick={() => setShowVoiceInput(true)}
+                  >
+                    <span
+                      className="
+      absolute
+      inset-0
+      rounded-full
+      bg-cyan-400
+      opacity-40
+      animate-ping
+    "
+                    />
+
+                    <Bot size={28} className="relative z-10" />
+                  </button>
             </div>
           </>
         )}
@@ -217,85 +316,112 @@ const MainLayout = () => {
                   </button>
 
                 </div>
-
-                <button
-                  onClick={() => setShowSearchModal(true)}
-                  className="absolute left-1/2 -translate-x-1/2 -top-8 w-16 h-16 rounded-full bg-[#9B0EE1] border-4 border-white flex items-center justify-center"
-                >
-                  <Search className="text-white" size={26} />
-                </button>
+             <button
+  onClick={() => setShowVoiceInput(true)}
+  className="
+    absolute left-1/2 -translate-x-1/2 -top-8
+    w-16 h-16 rounded-full
+         bg-cyan-400
+ 
+    border-4 border-white
+    flex items-center justify-center
+    shadow-lg
+    before:absolute before:inset-0
+    before:rounded-full
+    before:bg-cyan-400
+    before:animate-ping
+    before:opacity-50
+  "
+>
+  <Bot className="w-15 h-15 relative z-10" size={26} />
+</button>
 
               </div>
             </div>
 
             {token ? (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={toggleLanguage}
+                  className="relative w-10 h-10 rounded-full border border-white/50 bg-white/20 text-white flex items-center justify-center"
+                  title={i18n.language === "fa" ? "Switch to English" : "تغییر به فارسی"}
+                >
+                  <Languages size={18} />
+                </button>
 
-              <button
-                className="relative w-10 h-10 rounded-full bg-[#9B0EE1] flex items-center justify-center text-white hover:bg-[#7a0ab3] transition-colors"
-                onClick={() => {
-                  console.log("open before:", open);
-                  setOpen(!open);
-                }}
-              >
+                <div className="relative">
+                  <button
+                    className="relative w-10 h-10 rounded-full bg-[#9B0EE1] flex items-center justify-center text-white hover:bg-[#7a0ab3] transition-colors"
+                    onClick={() => {
+                      setOpen(!open);
+                    }}
+                  >
+                    <User className="w-5 h-5" />
+                  </button>
 
-                {open && (
-                  <div className="fixed top-15 right-4 w-56 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl z-[9999] overflow-hidden">
+                  {open && (
+                    <div className="fixed top-15 right-4 w-56 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl z-9999 overflow-hidden">
+                      <button
+                        onClick={() => {
+                          setOpen(false);
+                          navigate("/dashboard");
+                        }}
+                        className="w-full text-black px-4 py-3 flex justify-end items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800"
+                      >
+                        <span>{t("header.dashboard")}</span>
+                        <User2Icon size={18} />
+                      </button>
 
-                    <button
-                      onClick={() => {
-                        setOpen(false);
-                        navigate("/dashboard");
-                      }}
-                      className="w-full text-black px-4 py-3 flex justify-end items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800"
-                    >
-                      <span>پنل کاربری</span>
-                      <User2Icon size={18} />
-                    </button>
-                    <button
-                      onClick={() => {
-                        setOpen(false);
-                        navigate("/dashboard/NotificationsList");
-                      }}
-                      className="w-full flex justify-end gap-2 items-center text-right px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
-                    >
+                      <button
+                        onClick={() => {
+                          setOpen(false);
+                          navigate("/dashboard/NotificationsList");
+                        }}
+                        className="w-full flex justify-end gap-2 items-center text-right px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
+                      >
+                        {noSeenAlerts?.length > 0 && (
+                          <span className="bg-red-500 text-white text-xs min-w-5 h-5 px-1 rounded-full flex items-center justify-center">
+                            {noSeenAlerts.length}
+                          </span>
+                        )}
+                        <span className="flex-1">{t("header.notifications")}</span>
+                        <MessageCircle size={18} />
+                      </button>
 
+                      <button
+                        onClick={() => {
+                          setOpen(false);
+                          setOpenLogoutModal(true);
+                        }}
+                        className="w-full px-4 py-3 flex justify-end items-center gap-2 text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                      >
+                        <span>{t("header.logout")}</span>
+                        <LogOut size={18} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={toggleLanguage}
+                  className="relative w-10 h-10 rounded-full border border-white/50 bg-white/20 text-white flex items-center justify-center"
+                  title={i18n.language === "fa" ? "Switch to English" : "تغییر به فارسی"}
+                >
+                  <Languages size={18} />
+                </button>
 
-                      {noSeenAlerts?.length > 0 && (
-                        <span className="bg-red-500 text-white text-xs min-w-5 h-5 px-1 rounded-full flex items-center justify-center">
-                          {noSeenAlerts.length}
-                        </span>
-                      )}
-                      <span className="flex-1">
-                        نوتیفیکیشن‌ها
-                      </span>
-
-                      <MessageCircle size={18} />
-                    </button>
-                    <button
-                      onClick={() => {
-                        setOpen(false);
-                        setOpenLogoutModal(true);
-                      }}
-                      className="w-full px-4 py-3 flex justify-end items-center gap-2 text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                    >
-                      <span>خروج از حساب کاربری</span>
-                      <LogOut size={18} />
-                    </button>
-
-                  </div>
-                )}
-                <User className="w-5 h-5" />
-
-              </button>
-            ) : (<button
-              onClick={() => {
-                navigate("/login");
-              }}
-              className="relative  w-10 h-10 rounded-full bg-[#9B0EE1] flex items-center justify-center text-white hover:bg-[#7a0ab3] transition-colors"                  >
-              <User className="w-5 h-5" />
-
-
-            </button>)}
+                <button
+                  onClick={() => {
+                    navigate("/login");
+                  }}
+                  className="relative w-10 h-10 rounded-full bg-[#9B0EE1] flex items-center justify-center text-white hover:bg-[#7a0ab3] transition-colors"
+                >
+                  <User className="w-5 h-5" />
+                </button>
+              </div>
+            )}
 
             <div className="">
               <img src="/Logo.png" alt="Logo" className="h-8" />
@@ -316,16 +442,36 @@ const MainLayout = () => {
         }}
       />
 
-      <div className="hidden fixed md:flex right-5 top-1/5 z-[99] flex-col gap-2">
+      <div className="hidden fixed md:flex right-5 top-1/5 z-[99] flex-col gap-3">
         <button
           onClick={() => setIsDark(!isDark)}
-          className="text-2xl cursor-pointer transition-transform hover:scale-110"
-          title={isDark ? "لایت مود" : "دارک مود"}
+          className="w-12 h-12 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-md flex items-center justify-center hover:scale-110 transition-all duration-300"
+          title={isDark ? t("theme.lightMode") : t("theme.darkMode")}
         >
-          {isDark ? "☀️" : "🌙"}
+          <img
+            className="w-fit h-full"
+            src={isDark ? "/DarkMode.png" : "/lightMood.png"}
+            alt="theme"
+          />
+
+
         </button>
 
-        <img src="/microfon.png" alt="" />
+        <button
+          onClick={toggleNotificationSound}
+          className={`w-12 h-12 rounded-full border shadow-md flex items-center justify-center transition-all duration-300 hover:scale-110
+      ${notificationSound
+              ? "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+              : "bg-red-500 border-red-500 text-white"
+            }`}
+          title={notificationSound ? "صدای نوتیفیکیشن روشن" : "صدای نوتیفیکیشن خاموش"}
+        >
+          {notificationSound ? (
+            <Mic className="dark:text-amber-50" size={20} />
+          ) : (
+            <MicOff size={20} />
+          )}
+        </button>
       </div>
       <main className=" container mx-auto  md:px-0 flex-1 dark:text-white transition-colors duration-300">
         <Outlet />
@@ -386,32 +532,32 @@ const MainLayout = () => {
               <div className="grid grid-cols-3 gap-6 md:gap-10 text-center lg:text-right order-2 lg:order-3">
                 {[1, 2, 3].map((item) => (
                   <div key={item} className="flex flex-col gap-3">
-                    <h3 className="font-bold text-xl text-white">لینک ها</h3>
-                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/values">دوره ها</NavLink>
-                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/advisors">اساتید برتر</NavLink>
-                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/partners">خبرهای داغ</NavLink>
-                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/partner">اساتید برتر</NavLink>
+                    <h3 className="font-bold text-xl text-white">{t("footer.linksTitle")}</h3>
+                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/values">{t("footer.coursesLink")}</NavLink>
+                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/advisors">{t("footer.topTeachersLink")}</NavLink>
+                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/partners">{t("footer.hotNewsLink")}</NavLink>
+                    <NavLink className="hover:text-amber-300 transition-colors text-sm" to="/partner">{t("footer.topTeachersLink")}</NavLink>
                   </div>
                 ))}
               </div>
 
               <div className="flex flex-col gap-4 items-center order-1 lg:order-2 w-full lg:w-auto">
                 <img src="/Logo2133.png" alt="" className="w-48 md:w-auto" />
-                <div className="text-center">همین حالا اقدام کن و به ما ملحق شو</div>
+                <div className="text-center">{t("footer.ctaTitle")}</div>
                 <div className="flex w-full max-w-md">
                   <button className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-3 rounded-l-md whitespace-nowrap">
-                    ارسال
+                    {t("footer.send")}
                   </button>
                   <input
                     type="text"
-                    placeholder="متن پیام شما"
+                    placeholder={t("footer.messagePlaceholder")}
                     className="flex-1 min-w-0 px-4 py-3 bg-gray-200 outline-none text-right rounded-r-md text-gray-700 placeholder-gray-500"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-3 items-center lg:items-end text-center lg:text-right order-1">
-                <h3 className="text-2xl font-bold">ارتباط با ما</h3>
+                <h3 className="text-2xl font-bold">{t("footer.contactTitle")}</h3>
                 <div className="flex gap-2 items-center">
                   <div>09115565987</div>
                   <Phone size={18} />
@@ -435,11 +581,11 @@ const MainLayout = () => {
           <div className="bg-white dark:bg-[#1a1a1a] rounded-2xl p-6 w-[320px] text-center">
 
             <h2 className="text-lg font-bold mb-4 text-black dark:text-white">
-              آیا مطمئن هستید؟
+              {t("header.logoutConfirm")}
             </h2>
 
             <p className="text-sm text-gray-500 mb-6">
-              با خروج از حساب کاربری، دسترسی شما قطع می‌شود
+              {t("header.logoutMessage")}
             </p>
 
             <div className="flex justify-between gap-3">
@@ -447,7 +593,7 @@ const MainLayout = () => {
                 onClick={() => setOpenLogoutModal(false)}
                 className="flex-1 py-2 rounded-xl bg-gray-200 hover:bg-gray-300"
               >
-                انصراف
+                {t("header.cancel")}
               </button>
 
               <button
@@ -457,10 +603,33 @@ const MainLayout = () => {
                 }}
                 className="flex-1 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600"
               >
-                خروج
+                {t("header.confirmLogout")}
               </button>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {showVoiceInput && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowVoiceInput(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl"
+          >
+            <button
+              onClick={() => setShowVoiceInput(false)}
+              className="absolute  left-3  md:left-3 md:top-1 z-10 w-9 h-9 rounded-full flex items-center justify-center border transition-colors shadow-lg"
+              style={{ backgroundColor: "#10182B", borderColor: "#1F2A44", color: "#8891A5" }}
+              aria-label="close"
+            >
+              <X size={18} />
+            </button>
+
+            <VoiceInput />
           </div>
         </div>
       )}
@@ -497,24 +666,24 @@ const MainLayout = () => {
             {/* NAV LINKS */}
             <div className="flex flex-col gap-2">
 
-              <button onClick={() => { navigate("/"); setMobileMenuOpen(false); }} className="py-3 text-right border-b dark:border-gray-700">
-                خانه
+              <button onClick={() => { navigate(""); setMobileMenuOpen(false); }} className="py-3 text-right border-b dark:border-gray-700">
+                {t("header.home")}
               </button>
 
               <button onClick={() => { navigate("/courses"); setMobileMenuOpen(false); }} className="py-3 text-right border-b dark:border-gray-700">
-                دوره ها
+                {t("header.courses")}
               </button>
 
               <button onClick={() => { navigate("/News"); setMobileMenuOpen(false); }} className="py-3 text-right border-b dark:border-gray-700">
-                اخبار و مقالات
+                {t("header.news")}
               </button>
 
               <button onClick={() => { navigate("/Teacher"); setMobileMenuOpen(false); }} className="py-3 text-right border-b dark:border-gray-700">
-                اساتید
+                {t("header.teachers")}
               </button>
 
               <button onClick={() => { navigate("/blogs"); setMobileMenuOpen(false); }} className="py-3 text-right border-b dark:border-gray-700">
-                ارتباط با ما
+                {t("header.contact")}
               </button>
 
               {/* dashboard */}
@@ -549,7 +718,7 @@ const MainLayout = () => {
                   }}
                   className="py-3 text-right text-red-500 font-bold"
                 >
-                  خروج از حساب کاربری
+                  {t("header.logout")}
                 </button>
               )}
 

@@ -36,10 +36,13 @@ import { deleteCourseFavo } from "../../Services/deleteCourseFavo";
 import { DeleteCourseReserve } from "../../Services/DeleteCourseReserve";
 import { GetCourseComments } from "../../Services/GetCourseComments";
 import { GetMyCoursesComments } from "../../Services/GetMyCoursesComments";
+import edjsHTML from "editorjs-html";
 
 const CourseDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const parser = edjsHTML();
+
 
   const [course, setCourse] = useState({});
   const [courseList, setCourseList] = useState([]);
@@ -327,8 +330,17 @@ const CourseDetail = () => {
     return <NewsDetailsSkeleton />;
   }
 
-  // FIX: حذف "const pendingComments = localStorage.getItem(...)" که با state تعارض داشت
 
+  let html = "توضیحی ثبت نشده است";
+
+  try {
+    if (course?.describe) {
+      const data = JSON.parse(course.describe);
+      html = parser.parse(data);
+    }
+  } catch (err) {
+    html = course?.describe || "توضیحی ثبت نشده است";
+  }
   return (
     <div className="px-2 sm:px-0">
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-5 lg:mt-10">
@@ -346,7 +358,7 @@ const CourseDetail = () => {
                     <span className="text-[#4B4B4B] dark:text-gray-300 font-semibold">تعداد دانشجویان</span>
                   </div>
                   <span className="bg-[#DDF3EF] dark:bg-[#0f2a26] text-[#3C8B85] dark:text-[#4FD1C5] px-4 py-1 rounded-full text-sm">
-                    {(course.studentCount || 0).toLocaleString("fa-IR")}
+                    {(course?.studentCount || 0).toLocaleString("fa-IR")}
                   </span>
                 </div>
 
@@ -375,11 +387,11 @@ const CourseDetail = () => {
                   <div className="w-full">
                     <div className="flex flex-col sm:flex-row justify-between gap-1 mb-2 text-sm">
                       <span className="text-[#3C8B85] dark:text-[#4FD1C5]">
-                        {(course.studentCount || 0).toLocaleString("fa-IR")} نفر
+                        {(course?.studentCount || 0).toLocaleString("fa-IR")} نفر
                       </span>
 
                       <span className="text-[#4B4B4B] dark:text-gray-300">
-                        ظرفیت {(course.capacity || 0).toLocaleString("fa-IR")} نفر
+                        ظرفیت {(course?.capacity || 0).toLocaleString("fa-IR")} نفر
                       </span>
                     </div>
 
@@ -387,7 +399,7 @@ const CourseDetail = () => {
                       <div
                         className="h-full bg-[#9B0EE1] dark:bg-[#d07cff] rounded-full transition-all duration-500"
                         style={{
-                          width: `${((course.studentCount || 0) /
+                          width: `${((course?.studentCount || 0) /
                             (course.capacity || 1)) *
                             100
                             }%`,
@@ -437,7 +449,7 @@ const CourseDetail = () => {
 
 
                     <span className="font-bold text-2xl sm:text-3xl rounded-full text-[#2D2D2D] dark:text-gray-100">
-                      {(course.cost).toLocaleString("fa-IR")}
+                      {(course?.cost).toLocaleString("fa-IR")}
 
                     </span>
                     <span className="text-[#9B0EE1] dark:text-[#d07cff] font-bold ml-3">تومان</span>
@@ -521,7 +533,7 @@ const CourseDetail = () => {
                     <span className="text-[#4B4B4B] font-semibold">تعداد دانشجویان</span>
                   </div>
                   <span className="bg-[#DDF3EF] text-[#3C8B85] px-4 py-1 rounded-full text-sm">
-                    {(course.studentCount || 0).toLocaleString("fa-IR")}
+                    {(course?.studentCount || 0).toLocaleString("fa-IR")}
                   </span>
                 </div>
 
@@ -550,11 +562,11 @@ const CourseDetail = () => {
                   <div className="w-full">
                     <div className="flex flex-row justify-between gap-1 mb-2 text-sm">
                       <span className="text-[#3C8B85]">
-                        {(course.studentCount || 0).toLocaleString("fa-IR")} نفر
+                        {(course?.studentCount || 0).toLocaleString("fa-IR")} نفر
                       </span>
 
                       <span className="text-[#4B4B4B]">
-                        ظرفیت {(course.capacity || 0).toLocaleString("fa-IR")} نفر
+                        ظرفیت {(course?.capacity || 0).toLocaleString("fa-IR")} نفر
                       </span>
                     </div>
 
@@ -612,7 +624,7 @@ const CourseDetail = () => {
 
 
                     <span className="font-bold text-2xl sm:text-3xl rounded-full">
-                      {(course.cost).toLocaleString("fa-IR")}
+                      {(course?.cost).toLocaleString("fa-IR")}
 
                     </span>
                     <span className="text-[#9B0EE1] font-bold ml-3">تومان</span>
@@ -648,10 +660,9 @@ const CourseDetail = () => {
             </div>
           </div>
           <div className="h-75 sm:h-109.75 rounded-3xl mt-5 relative bg-cover bg-center border-5 border-white  order-3 md:order-2"
-            style={{
-              backgroundImage: `url(${course?.imageAddress})`,
-
-            }}
+           style={{
+  backgroundImage: `url(${course?.imageAddress || "/programming.jpg"})`,
+}}
           >
             <div
               title={
@@ -766,7 +777,7 @@ const CourseDetail = () => {
             <div
               className="text-[#4B4B4B] dark:text-gray-300 p-2 text-[16px] font-semibold"
               dangerouslySetInnerHTML={{
-                __html: course?.describe || "توضیحی ثبت نشده است",
+                __html: html,
               }}
             />
             <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 shadow-[0px_0px_40px_0px_#48076814] dark:shadow-[0px_0px_40px_0px_#00000040] mt-4">

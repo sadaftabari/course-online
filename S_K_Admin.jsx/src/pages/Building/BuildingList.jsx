@@ -438,7 +438,6 @@ const UpdateBuildingModal = ({ open, handleModal, handleUpdateBuilding, selected
     );
 };
 
-// مودال نمایش لوکیشن با استفاده از سرویس نقشه‌ی نشان (Neshan Static Map API)
 const LocationModal = ({ open, handleModal, selectedLocation }) => {
     if (!selectedLocation) return null;
 
@@ -628,7 +627,7 @@ export const BuildingList = ({ data }) => {
                         color="flat-primary"
                         className="btn-icon"
                         title="نمایش لوکیشن"
-                        disabled={!isValidCoordinate(row.latitude, row.longitude)}
+                        // disabled={!isValidCoordinate(row.latitude, row.longitude)}
                         onClick={() => handleLocationModal(row)}
                     >
                         <MapPin size={15} />
@@ -838,6 +837,7 @@ export const BuildingList = ({ data }) => {
                 open={detailsModal}
                 handleModal={() => setDetailsModal(false)}
                 selectedBuilding={selectedDetails}
+                isValidCoordinate={isValidCoordinate}
             />
         </Fragment>
     );

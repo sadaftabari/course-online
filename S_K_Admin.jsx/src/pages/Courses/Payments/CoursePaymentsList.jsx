@@ -256,21 +256,7 @@ export const CoursePaymentsList = () => {
                     </Badge>
                 )
         },
-        {
-            name: "عملیات",
-            allowOverflow: true,
-            cell: (row) => (
-                <div className="d-flex">
-                    <Button.Ripple
-                        color="flat-primary"
-                        className="btn-icon"
-                        onClick={() => handleDetailModal(row)}
-                    >
-                        <Eye size={15} />
-                    </Button.Ripple>
-                </div>
-            )
-        }
+        
     ];
 
     const handlePagination = (page) => {

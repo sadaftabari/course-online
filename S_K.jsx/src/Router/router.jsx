@@ -30,6 +30,9 @@ import NotificationsList from "../Components/Dashboard/Notifications/Notificatio
 import MyScheduleCalendar from "../Components/Dashboard/MyScheduleCalendar.jsx";
 import { HomeWorks } from "../Components/Dashboard/HomeWorks/HomeWorks.jsx";
 import { MyAccounts } from "../Components/Dashboard/MyAccounts/MyAccounts.jsx";
+import { AboutUs } from "../Components/AboutUs/AboutUs.jsx";
+import CodeEditor from "../Components/Dashboard/Editor.jsx";
+import CodeEditor2 from "../Components/Dashboard/Editor2.jsx";
 
 const router = createBrowserRouter([
   {
@@ -40,6 +43,7 @@ const router = createBrowserRouter([
         path: "",
         element: <Landing />,
       },
+      
       {
         path: "Courses",
         element: <CourseList />,
@@ -51,6 +55,10 @@ const router = createBrowserRouter([
       {
         path: "Teacher",
         element: <Teacher />,
+      },
+      {
+        path: "aboutUs",
+        element: <AboutUs />,
       },
       {
         path: "NewsDetail/:id",
@@ -142,6 +150,14 @@ const router = createBrowserRouter([
       {
         path: "TicketChat/:id",
         element: <TicketChat />,
+      },
+       {
+        path: "Editor",
+        element: <CodeEditor/>,
+      },
+         {
+        path: "Editor2",
+        element: <CodeEditor2/>,
       },
       {
         path: "MyScheduleCalendar",

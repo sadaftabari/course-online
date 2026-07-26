@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useUpdateBuildingStatus } from "../../utility/hooks/useUpdateBuildingStatus";
 import toast from "react-hot-toast";
 
-export const BuildingDetailsModal = ({ open, handleModal, selectedBuilding }) => {
+export const BuildingDetailsModal = ({ open, handleModal, selectedBuilding,isValidCoordinate }) => {
     if (!selectedBuilding) return null;
     console.log("selectedBuilding", selectedBuilding.active);
     const { mutate: updateBuildingStatus, isPending } = useUpdateBuildingStatus();
@@ -36,7 +36,6 @@ export const BuildingDetailsModal = ({ open, handleModal, selectedBuilding }) =>
             }
         );
     };
-
 
     return (
         <Modal

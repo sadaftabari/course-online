@@ -54,7 +54,6 @@ export const CourseReserveList = ({ data }) => {
 
     const [currentPage, setCurrentPage] = useState(0);
     const [searchValue, setSearchValue] = useState("");
-    const [filteredData, setFilteredData] = useState([]);
 
     const [detailsModal, setDetailsModal] = useState(false);
     const [accmodal, setAccmodal] = useState(false);
@@ -66,8 +65,8 @@ export const CourseReserveList = ({ data }) => {
     const handleDetailsModal = (row = null) => {
         setSelectedReserve(row);
         setDetailsModal(!detailsModal);
-       
-        
+
+
     };
     const handleAcceptModal = (row = null) => {
         setSelectedAccReserve(row);
@@ -108,6 +107,28 @@ export const CourseReserveList = ({ data }) => {
             accept: item.accept
         })) || [];
 
+    // ** فیلتر جستجو به صورت مشتق‌شده (useMemo) به جای state جدا
+    // این‌طوری هر بار که tableData (یعنی داده تازه بعد از تایید رزرو) عوض بشه،
+    // نتیجه فیلتر هم خودش بازمحاسبه می‌شه و دیگه نیاز به رفرش دستی نیست
+    const filteredData = useMemo(() => {
+        if (!searchValue) return [];
+
+        const value = searchValue.toLowerCase();
+
+        return tableData.filter((item) => {
+            const courseName = item.courseName?.toLowerCase() || "";
+            const studentName = item.studentName?.toLowerCase() || "";
+            const courseId = String(item.courseId || "").toLowerCase();
+            const studentId = String(item.studentId || "");
+            return (
+                courseName.includes(value) ||
+                studentName.includes(value) ||
+                courseId.includes(value) ||
+                studentId.includes(value)
+            );
+        });
+    }, [tableData, searchValue]);
+
     const finalData = searchValue ? filteredData : tableData;
 
     // ** آماره‌های بالای صفحه
@@ -130,7 +151,7 @@ export const CourseReserveList = ({ data }) => {
             selector: (row) => row.studentName,
             sortable: true
         },
-       
+
         {
             name: "وضعیت",
             selector: (row) => row.accept,
@@ -175,26 +196,7 @@ export const CourseReserveList = ({ data }) => {
     const handleFilter = (e) => {
         const value = e.target.value.toLowerCase();
         setSearchValue(value);
-
-        if (!value) {
-            setFilteredData([]);
-            return;
-        }
-
-        const updatedData = tableData.filter((item) => {
-            const courseName = item.courseName?.toLowerCase() || "";
-            const studentName = item.studentName?.toLowerCase() || "";
-            const courseId = String(item.courseId || "").toLowerCase();
-            const studentId = String(item.studentId || "");
-            return (
-                courseName.includes(value) ||
-                studentName.includes(value) ||
-                courseId.includes(value) ||
-                studentId.includes(value)
-            );
-        });
-
-        setFilteredData(updatedData);
+        setCurrentPage(0);
     };
 
     const handlePagination = (page) => {

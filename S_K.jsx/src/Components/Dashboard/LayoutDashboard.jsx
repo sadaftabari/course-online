@@ -203,10 +203,14 @@ export default function LayoutDashboard() {
 
                 <button
                   onClick={() => setIsDark(!isDark)}
-                  className="text-2xl cursor-pointer transition-transform hover:scale-110"
+                  className="text-2xl cursor-pointer transition-transform hover:scale-110 w-13 h-13"
                   title={isDark ? "لایت مود" : "دارک مود"}
                 >
-                  {isDark ? "☀️" : "🌙"}
+                    <img
+ 
+  src={isDark ? "/DarkMode.png" : "/lightMood.png"}
+  alt="theme"
+/>
                 </button>
 
                 <Link

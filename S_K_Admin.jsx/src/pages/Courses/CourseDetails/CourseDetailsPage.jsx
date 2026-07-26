@@ -19,20 +19,16 @@ export default function CourseDetailsPage() {
   return (
     <div className="d-flex flex-column gap-2">
 
-      {/* 🟢 HEADER */}
       <CourseHeader course={data} />
 
-      {/* 🟡 MAIN + SIDEBAR */}
       <div className="row g-2">
 
-        {/* MAIN CONTENT */}
         <div className="col-12 col-lg-9">
           <div className="p-2 rounded shadow-sm bg-theme-dark">
             <Main course={data} />
           </div>
         </div>
 
-        {/* SIDEBAR */}
         <div className="col-12 col-lg-3">
           <CourseStatsSidebar course={data} />
 

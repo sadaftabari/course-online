@@ -195,19 +195,23 @@ const NewsDetail = () => {
   };
 
   const handleAddToFavo = async () => {
+    console.log("news",news);
+    
     try {
       setIsFavoLoading(true);
-      if (news.isCurrentUserFavorite) {
+      if (news.currentUserFavoriteId) {
         await deleteNewsFavo(news.currentUserFavoriteId);
       } else {
         await postNewsFavo(id);
       }
 
       const data = await GetNewsById(id);
+      console.log(222222222,data);
+      
       setNews(data.detailsNewsDto);
     } catch (error) {
       console.log(error);
-      toast.error("رزرو با خطا مواجه شد");
+      toast.error("علاقه مندی با خطا مواجه شد");
     } finally {
       setIsFavoLoading(false);
     }
@@ -414,8 +418,8 @@ const NewsDetail = () => {
                 }`}
             >
               <Heart
-                color={news?.isCurrentUserFavorite ? "#EF4444" : "#FFFFFF"}
-                fill={news?.isCurrentUserFavorite ? "#EF4444" : "transparent"}
+                color={news?.currentUserFavoriteId ? "#EF4444" : "#FFFFFF"}
+                fill={news?.currentUserFavoriteId ? "#EF4444" : "transparent"}
               />
             </div>
           </div>

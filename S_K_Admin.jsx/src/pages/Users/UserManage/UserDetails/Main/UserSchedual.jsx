@@ -24,9 +24,7 @@ const getSessionStatus = (schedule) => {
     return { label: "برگزار شده", color: "success" };
   }
 
-  if (sessionDate < now) {
-    return { label: "انجام شده", color: "danger" };
-  }
+
 
   return { label: "برنامه‌ریزی شده", color: "info" };
 };

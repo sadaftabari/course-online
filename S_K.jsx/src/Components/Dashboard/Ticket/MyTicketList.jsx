@@ -1,7 +1,7 @@
 // MyTicketList.jsx
 import { Eye, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import moment from "moment-jalaali";
 import { useGetAllTicketsMineUser } from "../../../Hooks/useGetAllTicketsMineUser";
 import CreateTicketModal from "./CreateTicketModal";
@@ -73,7 +73,11 @@ export default function MyTicketList() {
         perPage,
     });
     console.log(data);
+  const { setPageTitle } = useOutletContext();
 
+  useEffect(() => {
+    setPageTitle("تیکت های من");
+  }, [setPageTitle]);
     const tickets = Array.isArray(data) ? data : data?.items ?? data?.list ?? [];
     const totalCount = Array.isArray(data)
         ? undefined
@@ -100,7 +104,7 @@ export default function MyTicketList() {
 
     const getPageNumbers = () => {
         const pageNumbers = [];
-        const maxVisible = 5;
+        const maxVisible = 10;
         const current = pageNumber + 1;
 
         if (totalPages <= maxVisible) {
@@ -294,9 +298,7 @@ export default function MyTicketList() {
                 onSuccess={(ticket) => {
                     console.log(ticket);
 
-                    // در صورت نیاز:
-                    // navigate(`/panel/tickets/${ticket.id}`);
-                    // یا queryClient.invalidateQueries(...)
+               
                 }}
             />
         </div>

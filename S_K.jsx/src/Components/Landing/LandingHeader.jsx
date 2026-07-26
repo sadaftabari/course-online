@@ -5,8 +5,10 @@ import { GetCourses } from "../../Services/GetCourses";
 import RelatedCourses from "../CourseList/RelatedCourses";
 import { GetNews } from "../../Services/GetNews";
 import RelatedNews from "../News/RelatedNews";
+import { useTranslation } from "react-i18next";
 
 export const LandingHeader = () => {
+  const { t, i18n } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [searchedCourses, setSearchedCourses] = useState([]);
@@ -26,8 +28,8 @@ export const LandingHeader = () => {
     try {
       setIsLoadingSearchedCourses(true);
       const searchCourse = await GetCourses({ Query: searchValue });
-      console.log(2345,searchCourse);
-      
+      console.log(2345, searchCourse);
+
       setSearchedCourses(searchCourse);
     } catch (error) {
       console.log(error);
@@ -54,16 +56,16 @@ export const LandingHeader = () => {
   }, [searchValue]);
 
   const stats = [
-    { num: 259, title: "دانشجو", subtitle: "زرنگ", subtitleColor: "text-[#06B03C]", icon: "/icon.svg" },
-    { num: 15, title: "اخبار", subtitle: "جدید", subtitleColor: "text-[#0E1CE1]", icon: "/icon1.svg" },
-    { num: 97, title: "اساتید", subtitle: "حرفه ای", subtitleColor: "text-[#4B4B4B]", icon: "/icon2.svg" },
-    { num: 155, title: "دوره های", subtitle: "خفن", subtitleColor: "text-[#5D0489]", icon: "/icon3.svg" },
+    { num: 259, title: t("landing.stats.students"), subtitle: t("landing.stats.studentsSubtitle"), subtitleColor: "text-[#06B03C]", icon: "/icon.svg" },
+    { num: 15, title: t("landing.stats.news"), subtitle: t("landing.stats.newsSubtitle"), subtitleColor: "text-[#0E1CE1]", icon: "/icon1.svg" },
+    { num: 97, title: t("landing.stats.teachers"), subtitle: t("landing.stats.teachersSubtitle"), subtitleColor: "text-[#4B4B4B]", icon: "/icon2.svg" },
+    { num: 155, title: t("landing.stats.courses"), subtitle: t("landing.stats.coursesSubtitle"), subtitleColor: "text-[#5D0489]", icon: "/icon3.svg" },
   ];
 
   return (
     <div className="relative flex flex-col   w-full   md:pb-0 transition-colors duration-300">
 
-      <div className="flex flex-col lg:flex-row items-center justify-between w-full mx-auto px-4 sm:px-6 lg:px-10 gap-8 lg:gap-12">
+      <div className="flex flex-col md:mt-20 lg:flex-row items-center justify-between w-full mx-auto px-4 sm:px-6 lg:px-10 gap-8 lg:gap-12">
 
         <div className="w-full lg:w-1/2 flex justify-center order-1">
           <img src="/vectorHero.png" alt="hero" className="w-full h-auto object-contain" />
@@ -72,13 +74,12 @@ export const LandingHeader = () => {
         <div className="w-full lg:w-1/2 flex flex-col items-center text-center gap-5 order-2">
 
           <div className="flex flex-row-reverse text-[26px] sm:text-[40px] font-bold gap-2 text-black dark:text-white">
-            <span>آکادمی</span>
-            <span className="text-[#3C8B85] dark:text-[#4FD1C5]">دکتر کد</span>
+            <span>{t("landing.academyName")}</span>
+            <span className="text-[#3C8B85] dark:text-[#4FD1C5]">{t("landing.academyBrand")}</span>
           </div>
 
           <div className="text-[14px] text-right sm:text-[18px] text-black dark:text-gray-300">
-            با ما به دنیای جذاب کدنویسی وارد شوید و مهارت‌های لازم برای <br />
-            ساختن نرم‌افزارهای نوآورانه را یاد بگیرید.
+            {t("landing.heroDescription")}
           </div>
           {/* <div className="hidden md:flex w-full justify-center mt-4">
             <div className="flex flex-row-reverse w-full max-w-130 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#1a1a1a] overflow-hidden">
@@ -110,7 +111,7 @@ export const LandingHeader = () => {
             <input
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="جستجوی هر آنچه در آکادمی هست ..."
+              placeholder={t("landing.searchPlaceholder")}
               type="text"
               className="text-[#909090] dark:text-gray-400 pr-3 text-right text-lg font-medium border-3 border-[#3C8B85] border-l-0 w-full md:w-122.5 h-14 rounded-tr-lg rounded-br-lg bg-white dark:bg-gray-800"
               dir="rtl"
@@ -123,20 +124,20 @@ export const LandingHeader = () => {
 ">
                 <div>
                   <div className="flex flex-row-reverse px-4 justify-between items-center">
-                    <p>دوره ها</p>
+                    <p>{t("landing.courses")}</p>
 
                     {searchedCourses?.courseFilterDtos?.length > 2 && (
                       <button
                         onClick={() => setShowAllCourses(!showAllCourses)}
                         className="text-[#1F96E6]"
                       >
-                        {showAllCourses ? "بستن" : "موارد بیشتر"}
+                        {showAllCourses ? t("landing.showLess") : t("landing.showMore")}
                       </button>
                     )}
                   </div>
 
                   {searchedCourses?.courseFilterDtos?.length > 0 ? (
-                    
+
                     (showAllCourses
                       ? searchedCourses.courseFilterDtos
                       : searchedCourses.courseFilterDtos.slice(0, 2)
@@ -145,52 +146,52 @@ export const LandingHeader = () => {
                         key={item.id}
                         className=" md:p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
                       >
-                        
+
                         <RelatedCourses course={item} />
                       </div>
                     ))
                   ) : (
-                    
+
                     <div className="p-4 text-center text-gray-500 dark:text-white">
-                      
-                      دوره‌ای پیدا نشد
+
+                      {t("landing.noCourseFound")}
                     </div>
                   )}
                 </div>
 
 
-            <div>
-  <div className="flex flex-row-reverse px-4 justify-between items-center">
-    <p>خبر ها</p>
+                <div>
+                  <div className="flex flex-row-reverse px-4 justify-between items-center">
+                    <p>{t("landing.news")}</p>
 
-    {searchedNews?.news?.length > 2 && (
-      <button
-        onClick={() => setShowAllNews(!showAllNews)}
-        className="text-[#1F96E6]"
-      >
-        {showAllNews ? "بستن" : "موارد بیشتر"}
-      </button>
-    )}
-  </div>
+                    {searchedNews?.news?.length > 2 && (
+                      <button
+                        onClick={() => setShowAllNews(!showAllNews)}
+                        className="text-[#1F96E6]"
+                      >
+                        {showAllNews ? t("landing.showLess") : t("landing.showMore")}
+                      </button>
+                    )}
+                  </div>
 
-  {searchedNews?.news?.length > 0 ? (
-    (showAllNews
-      ? searchedNews.news
-      : searchedNews.news.slice(0, 2)
-    ).map((item) => (
-      <div
-        key={item.id}
-        className="p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
-      >
-        <RelatedNews New={item} />
-      </div>
-    ))
-  ) : (
-    <div className="p-4 text-center text-gray-500 dark:text-white">
-      خبری پیدا نشد
-    </div>
-  )}
-</div>
+                  {searchedNews?.news?.length > 0 ? (
+                    (showAllNews
+                      ? searchedNews.news
+                      : searchedNews.news.slice(0, 2)
+                    ).map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      >
+                        <RelatedNews New={item} />
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-4 text-center text-gray-500 dark:text-white">
+                      {t("landing.noNewsFound")}
+                    </div>
+                  )}
+                </div>
               </div>
 
             )}

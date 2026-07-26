@@ -81,7 +81,7 @@ useEffect(() => {
 }, [setOpenFilter]);
 
     return (
-        <div className="flex flex-col justify-center gap-6 rounded-2xl md:p-4 shadow-[0px_0px_20px_0px_#48076814] bg-white dark:bg-gray-800">
+        <div ref={dropdownRef} className="flex flex-col justify-center gap-6 rounded-2xl md:p-4 shadow-[0px_0px_20px_0px_#48076814] bg-white dark:bg-gray-800">
 
             {/* Header */}
             <div className="flex justify-between pt-1 px-1 pb-3 border-b border-gray-200 dark:border-gray-600">
@@ -128,7 +128,7 @@ useEffect(() => {
   </button>
 
   {openFilter === "sort" && (
-    <div className="absolute top-full mt-2 right-0 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg z-50 overflow-hidden">
+    <div className="absolute top-full mt-2 right-0 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg z-50 overflow-hidden max-h-52 overflow-y-auto">
       {sorts.map((sort, i) => (
         <button
           key={i}
@@ -148,8 +148,7 @@ useEffect(() => {
     </div>
   )}
 </div>
-                {/* Category */}
-                <div  className="  w-full flex flex-col gap-2 text-[#3C8B85] dark:text-[#4FD1C5]">
+                <div  className="relative w-full flex flex-col gap-2 text-[#3C8B85] dark:text-[#4FD1C5]">
                     <p>دسته بندی</p>
 
                     <div
@@ -157,7 +156,7 @@ useEffect(() => {
                         onClick={() =>
                             setOpenFilter(openFilter === "category" ? null : "category")
                         }
-                        className="relative w-full pr-12 pl-10 bg-gray-50 dark:bg-gray-900 h-12 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-end cursor-pointer relative"
+                        className="relative w-full pr-12 pl-10 bg-gray-50 dark:bg-gray-900 h-12 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-end cursor-pointer"
                     >
                         <LayoutGrid
                             color="gray"
@@ -186,39 +185,37 @@ useEffect(() => {
                             className={`absolute left-3 top-1/2 -translate-y-1/2 transition ${openFilter === "category" ? "rotate-180" : ""
                                 }`}
                         />
-                        {openFilter === "category" && (
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="absolute left-2 -bottom-100  z-50 mt-2 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3"
-                            >
-                                {CourseCat.map((cat) => (
-                                    <label
-                                        key={cat.id}
-                                        className="flex flex-row-reverse items-center justify-between cursor-pointer text-gray-800 dark:text-gray-200"
-                                    >
-                                        <span>{cat.techName}</span>
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedCategories.some((i) => i.id === cat.id)}
-                                            onChange={(e) => {
-                                                if (e.target.checked)
-                                                    setSelectedCategories([...selectedCategories, cat]);
-                                                else
-                                                    setSelectedCategories(
-                                                        selectedCategories.filter((i) => i.id !== cat.id)
-                                                    );
-                                            }}
-                                        />
-                                    </label>
-                                ))}
-                            </div>
-                        )}
                     </div>
 
-
+                    {openFilter === "category" && (
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute top-full left-0 mt-2 z-50 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3 max-h-52 overflow-y-auto"
+                        >
+                            {CourseCat.map((cat) => (
+                                <label
+                                    key={cat.id}
+                                    className="flex flex-row-reverse items-center justify-between cursor-pointer text-gray-800 dark:text-gray-200"
+                                >
+                                    <span>{cat.techName}</span>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedCategories.some((i) => i.id === cat.id)}
+                                        onChange={(e) => {
+                                            if (e.target.checked)
+                                                setSelectedCategories([...selectedCategories, cat]);
+                                            else
+                                                setSelectedCategories(
+                                                    selectedCategories.filter((i) => i.id !== cat.id)
+                                                );
+                                        }}
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {/* Level */}
                 <div  className="relative w-full flex flex-col gap-2 text-[#3C8B85] dark:text-[#4FD1C5]">
                     <p>سطح</p>
 
@@ -254,39 +251,37 @@ useEffect(() => {
                             className={`absolute left-3 top-1/2 -translate-y-1/2 transition ${openFilter === "level" ? "rotate-180" : ""
                                 }`}
                         />
-                        {openFilter === "level" && (
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="absolute left-2 -bottom-65 z-50 mt-2 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3"
-                            >
-                                {CourseLevels.map((level) => (
-                                    <label
-                                        key={level.id}
-                                        className="flex flex-row-reverse items-center justify-between cursor-pointer text-gray-800 dark:text-gray-200"
-                                    >
-                                        <span>{level.levelName}</span>
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedLevels.some((i) => i.id === level.id)}
-                                            onChange={(e) => {
-                                                if (e.target.checked)
-                                                    setSelectedLevels([...selectedLevels, level]);
-                                                else
-                                                    setSelectedLevels(
-                                                        selectedLevels.filter((i) => i.id !== level.id)
-                                                    );
-                                            }}
-                                        />
-                                    </label>
-                                ))}
-                            </div>
-                        )}
                     </div>
 
-
+                    {openFilter === "level" && (
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute top-full left-0 mt-2 z-50 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3 max-h-52 overflow-y-auto"
+                        >
+                            {CourseLevels.map((level) => (
+                                <label
+                                    key={level.id}
+                                    className="flex flex-row-reverse items-center justify-between cursor-pointer text-gray-800 dark:text-gray-200"
+                                >
+                                    <span>{level.levelName}</span>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedLevels.some((i) => i.id === level.id)}
+                                        onChange={(e) => {
+                                            if (e.target.checked)
+                                                setSelectedLevels([...selectedLevels, level]);
+                                            else
+                                                setSelectedLevels(
+                                                    selectedLevels.filter((i) => i.id !== level.id)
+                                                );
+                                        }}
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {/* Teachers */}
                 <div className="relative w-full flex flex-col gap-2 text-[#3C8B85] dark:text-[#4FD1C5]">
                     <p>اساتید</p>
 
@@ -324,40 +319,37 @@ useEffect(() => {
                             className={`absolute left-3 top-1/2 -translate-y-1/2 transition ${openFilter === "teacher" ? "rotate-180" : ""
                                 }`}
                         />
-
-                        {openFilter === "teacher" && (
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="absolute left-2 -bottom-70 z-50 mt-2 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3"
-                            >
-                                {CourseTeachers.map((teacher) => (
-                                    <label
-                                        key={teacher.teacherId}
-                                        className="flex flex-row-reverse items-center justify-between cursor-pointer text-gray-800 dark:text-gray-200"
-                                    >
-                                        <span>{teacher.fullName}</span>
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedTeachers.some((i) => i.teacherId === teacher.teacherId)}
-                                            onChange={(e) => {
-                                                if (e.target.checked)
-                                                    setSelectedTeachers([...selectedTeachers, teacher]);
-                                                else
-                                                    setSelectedTeachers(
-                                                        selectedTeachers.filter((i) => i.teacherId !== teacher.teacherId)
-                                                    );
-                                            }}
-                                        />
-                                    </label>
-                                ))}
-                            </div>
-                        )}
                     </div>
 
-
+                    {openFilter === "teacher" && (
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute top-full left-0 mt-2 z-50 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3 max-h-52 overflow-y-auto"
+                        >
+                            {CourseTeachers.map((teacher) => (
+                                <label
+                                    key={teacher.teacherId}
+                                    className="flex flex-row-reverse items-center justify-between cursor-pointer text-gray-800 dark:text-gray-200"
+                                >
+                                    <span>{teacher.fullName}</span>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedTeachers.some((i) => i.teacherId === teacher.teacherId)}
+                                        onChange={(e) => {
+                                            if (e.target.checked)
+                                                setSelectedTeachers([...selectedTeachers, teacher]);
+                                            else
+                                                setSelectedTeachers(
+                                                    selectedTeachers.filter((i) => i.teacherId !== teacher.teacherId)
+                                                );
+                                        }}
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {/* Price */}
                 <div className="flex flex-col gap-5 items-end px-0 text-gray-700 dark:text-gray-200">
                     <p>قیمت</p>
 

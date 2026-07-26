@@ -73,28 +73,8 @@ export default function AssistanceWorkModal({
                 />
               </FormGroup>
 
-              {/* شناسه دستیار */}
-              <FormGroup>
-                <Label>دستیار</Label>
+          
 
-                <Input
-                  type="select"
-                  name="assistanceId"
-                  value={values.assistanceId}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                >
-                  <option value="">انتخاب دستیار</option>
-
-                  {assistances?.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.assistanceName} - {item.courseName}
-                    </option>
-                  ))}
-                </Input>
-              </FormGroup>
-
-              {/* تاریخ */}
               <FormGroup>
                 <Label>تاریخ انجام</Label>
                 <Input
@@ -106,10 +86,10 @@ export default function AssistanceWorkModal({
                 />
               </FormGroup>
 
-              <FormGroup>
+              {/* <FormGroup>
                 <Label>شناسه</Label>
                 <Input value={values.id} disabled />
-              </FormGroup>
+              </FormGroup> */}
 
               <div className="d-flex justify-content-end gap-1">
                 <Button color="secondary" type="button" onClick={toggle}>

@@ -5,5 +5,7 @@ export const useGetMyNoSeenAlerts = () => {
   return useQuery({
     queryKey: ["myNoSeenAlerts"],
     queryFn: getMyNoSeenAlerts,
+        refetchInterval: 5000, 
+    refetchOnWindowFocus: true,
   });
 };

@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast'
 // import { BuildingList } from './BuildingList'
 import ComponentSpinner from '../../@core/components/spinner/Loading-spinner'
 import { useClassRoom } from '../../utility/hooks/useClassRoom'
-import { ClassRoomList } from './ClassRoomList'
+import ClassRoomList from './ClassRoomList'
 
 export const ClassRooms = () => {
   const { data, isLoading, isError } = useClassRoom()

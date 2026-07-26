@@ -72,7 +72,7 @@ export default function AssistanceWorks() {
         const data = {
             "worktitle": value.worktitle,
             "workDescribe": value.workDescribe,
-            "assistanceId": value.assistanceId,
+            "assistanceId": id,
             workDate: new Date(value.workDate).toISOString(),
         }
         addWork(data, {
@@ -83,7 +83,6 @@ export default function AssistanceWorks() {
         });
     };
 
-    // ⛔ Loading
     if (isLoading) {
         return (
             <div className="text-center my-5">
@@ -92,7 +91,6 @@ export default function AssistanceWorks() {
             </div>
         );
     }
-    // ⛔ Error
     if (isError) {
         return (
             <div className="alert alert-danger">
@@ -121,7 +119,6 @@ export default function AssistanceWorks() {
                 </Button>
             </div>
 
-            {/* EMPTY STATE */}
             {filteredData.length === 0 ? (
                 <Card className="text-center p-3">
                     <CardBody>هیچ وظیفه‌ای ثبت نشده است</CardBody>
@@ -153,7 +150,6 @@ export default function AssistanceWorks() {
                                 </div>
                             </div>
 
-                            {/* RIGHT ACTION */}
                             <Button
                                 color="primary"
                                 size="sm"

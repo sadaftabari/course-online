@@ -1,0 +1,67 @@
+{
+    "landing": {
+        "academyName": "آکادمی",
+        "academyBrand": "دکتر کد",
+        "heroDescription": "با ما به دنیای جذاب کدنویسی وارد شوید و مهارت‌های لازم برای ساختن نرم‌افزارهای نوآورانه را یاد بگیرید.",
+        "searchPlaceholder": "جستجوی هر آنچه در آکادمی هست ...",
+        "courses": "دوره ها",
+        "news": "خبر ها",
+        "noCourseFound": "دوره‌ای پیدا نشد",
+        "noNewsFound": "خبری پیدا نشد",
+        "showMore": "موارد بیشتر",
+        "showLess": "بستن",
+        "stats": {
+            "students": "دانشجو",
+            "studentsSubtitle": "زرنگ",
+            "news": "اخبار",
+            "newsSubtitle": "جدید",
+            "teachers": "اساتید",
+            "teachersSubtitle": "حرفه ای",
+            "courses": "دوره های",
+            "coursesSubtitle": "خفن"
+        },
+        "sections": {
+            "coursesTitle": "با هر دوره، یک قدم جلوتر",
+            "coursesHeading": "همه چیز را در دوره‌های ما یاد بگیرید",
+            "coursesMore": "بیشتر ببینید",
+            "teachersTitle": "با هر استاد ، یک موفقیت",
+            "teachersHeading": "با برترین استادان جهان آشنا شو",
+            "servicesTitle": "خدمات حرفه ای ، کیفیت بی نظیر",
+            "servicesHeading": "خدمات ما، راهی به سوی موفقیت شما",
+            "servicesBanner": "تجربه‌ای بی‌نظیر با خدمات ما،\nاز شروع تا پایان!",
+            "newsTitle": "با هر خبر ، از همه جلوتر",
+            "newsHeading": "خبر های داغ دریچه ای به دنیای تازه ها"
+        }
+    },
+    "header": {
+        "home": "خانه",
+        "courses": "دوره ها",
+        "news": "اخبار و مقالات",
+        "teachers": "اساتید",
+        "contact": "ارتباط با ما",
+        "login": "ورود / ثبت نام",
+        "dashboard": "پنل کاربری",
+        "notifications": "نوتیفیکیشن‌ها",
+        "logout": "خروج از حساب کاربری",
+        "logoutConfirm": "آیا مطمئن هستید؟",
+        "logoutMessage": "با خروج از حساب کاربری، دسترسی شما قطع می‌شود",
+        "cancel": "انصراف",
+        "confirmLogout": "خروج",
+        "accountMenu": "منوی اصلی",
+        "accountTitle": "حساب کاربری"
+    },
+    "footer": {
+        "linksTitle": "لینک ها",
+        "coursesLink": "دوره ها",
+        "topTeachersLink": "اساتید برتر",
+        "hotNewsLink": "خبرهای داغ",
+        "contactTitle": "ارتباط با ما",
+        "ctaTitle": "همین حالا اقدام کن و به ما ملحق شو",
+        "send": "ارسال",
+        "messagePlaceholder": "متن پیام شما"
+    },
+    "theme": {
+        "lightMode": "حالت روشن",
+        "darkMode": "حالت تاریک"
+    }
+}

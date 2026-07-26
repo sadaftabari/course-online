@@ -5,6 +5,7 @@ import moment from "moment-jalaali";
 import { useGetMyAlerts } from "../../../Hooks/useGetMyAlerts";
 import { toast } from "react-toastify";
 import { useSeeAlert } from "../../../Hooks/useSeeAlert";
+import { useOutletContext } from "react-router-dom";
 
 
 const NotificationRow = ({ item, onViewDetails }) => {
@@ -90,7 +91,11 @@ const NotificationDetailModal = ({ item, isOpen, onClose }) => {
 export default function NotificationsList() {
   const { data: alerts, isLoading, isError, error } = useGetMyAlerts();
   console.log("alerts", alerts);
+  const { setPageTitle } = useOutletContext();
 
+  useEffect(() => {
+    setPageTitle("نوتیفیکیشن های من");
+  }, [setPageTitle]);
   const [items, setItems] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -106,6 +111,7 @@ export default function NotificationsList() {
 
   const handleMarkAsSeen = (id) => {
  
+console.log(444444);
 
     markAlertAsSeen(id, {
       onSuccess: () => {
@@ -120,6 +126,8 @@ export default function NotificationsList() {
   const handleViewDetails = (item) => {
     setSelectedItem(item);
     setIsModalOpen(true);
+    console.log(6666);
+    
     if (!item.seen) handleMarkAsSeen(item.id);
   };
 
@@ -213,7 +221,7 @@ export default function NotificationsList() {
             </div>
           </div>
 
-          {/* Mobile cards */}
+          {/* Mobile   */}
           <div className="md:hidden px-3">
             {currentItems.length > 0 ? (
               currentItems.map((item) => (

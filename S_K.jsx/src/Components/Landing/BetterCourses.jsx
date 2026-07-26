@@ -4,8 +4,10 @@ import CourseCardSkeleton from "../Skeletons/CourseCardSkeleton";
 import CourseCard from "../global/CourseCard";
 import { MoveLeft, MoveRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const BetterCourses = () => {
+  const { t } = useTranslation();
   const [topCourseList, setTopCourseList] = useState([]);
   const [isLoadingTopCourses, setIsLoadingTopCourses] = useState(true);
 
@@ -83,7 +85,7 @@ const BetterCourses = () => {
           <img className="w-4" src="/Polygon2.png" alt="" />
 
           <div className="text-[#4B4B4B] dark:text-gray-300 font-bold text-sm sm:text-base">
-            با هر دوره، یک قدم جلوتر
+            {t("landing.sections.coursesTitle")}
           </div>
 
           <img className="w-2" src="/Polygon1.png" alt="" />
@@ -92,7 +94,7 @@ const BetterCourses = () => {
         </div>
 
         <div className="font-bold text-[20px] sm:text-[28px] text-black dark:text-white text-center">
-          همه چیز را در دوره‌های ما یاد بگیرید
+          {t("landing.sections.coursesHeading")}
         </div>
 
       </div>
@@ -110,13 +112,12 @@ const BetterCourses = () => {
           <div className="w-full flex justify-center">
 
             <div
-              className={`grid gap-6 w-full ${
-                isMobile
+              className={`grid gap-6 w-full ${isMobile
                   ? "grid-cols-1 max-w-105"
                   : coursesPerPage === 3
-                  ? "grid-cols-3 max-w-275"
-                  : "grid-cols-4 mx-auto"
-              }`}
+                    ? "grid-cols-3 max-w-275"
+                    : "grid-cols-4 mx-auto"
+                }`}
             >
 
               {currentCourses.map((course) => (
@@ -136,7 +137,7 @@ const BetterCourses = () => {
           {!isMobile && totalPages > 1 && (
             <div className="flex items-center justify-between w-full max-w-7xl mt-8 px-4 flex-row-reverse">
 
-             
+
               <div className="flex gap-2">
 
                 <button
@@ -157,27 +158,26 @@ const BetterCourses = () => {
 
               </div>
 
-            
+
               <div className="flex gap-2">
                 {Array.from({ length: totalPages }).map((_, i) => (
                   <button
                     key={i}
                     onClick={() => setCurrentPage(i)}
-                    className={`h-3 rounded-full transition-all ${
-                      currentPage === i
+                    className={`h-3 rounded-full transition-all ${currentPage === i
                         ? "w-8 bg-[#9B0EE1]"
                         : "w-3 bg-gray-300 dark:bg-gray-700"
-                    }`}
+                      }`}
                   />
                 ))}
               </div>
 
-             
+
               <Link
                 to={"/Courses"}
                 className="px-6 py-2 border-2 border-[#9B0EE1] text-[#9B0EE1] dark:text-[#C084FC] rounded-md hover:bg-[#9B0EE1] hover:text-white transition"
               >
-                بیشتر ببینید
+                {t("landing.sections.coursesMore")}
               </Link>
 
             </div>

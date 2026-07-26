@@ -121,9 +121,9 @@ const NewsCommentCard = ({ comment, replies = [], fetchReplies, pictureAddress, 
               </h5>
             )}
 
-            <p className="mt-2 text-[#1F1F1F] dark:text-gray-200 font-bold text-[18px] leading-relaxed break-words whitespace-pre-wrap">
-              {comment.describe}
-            </p>
+         <p className="mt-2 text-[#1F1F1F] dark:text-gray-200 font-bold text-[18px] leading-relaxed whitespace-pre-wrap break-all">
+  {comment.describe}
+</p>
 
             <div disabled={isCommentLikeLoading} className="flex flex-row-reverse gap-5 mt-4 justify-end">
 

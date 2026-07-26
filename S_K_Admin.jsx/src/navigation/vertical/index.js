@@ -3,16 +3,11 @@ import { Mail, Home, Airplay, Circle, Calendar, Users, BookOpen, FileText, Brief
 export default [
   {
     id: "home",
-    title: "Home",
+    title: "داشبورد",
     icon: <Home size={20} />,
     navLink: "/home",
   },
-  {
-    id: "secondPage",
-    title: "Second Page",
-    icon: <Mail size={20} />,
-    navLink: "/second-page",
-  },
+
   {
     id: "userManagment",
     title: " مدیریت اعضا",
@@ -45,6 +40,12 @@ export default [
         title: "لیست دوره ها",
         icon: <Circle size={12} />,
         navLink: "/courses",
+      },
+         {
+        id: "coursecommentList",
+        title: "لیست نظرات ",
+        icon: <Circle size={12} />,
+        navLink: "/AllCourseComments",
       },
        {
         id: "courseTechnologiesList",
@@ -111,6 +112,22 @@ export default [
   
     ],
   },
+     {
+    id: "tickettManagment",
+    title: "مدیریت تیکت ها  ",
+    icon: <Mail size={20} />,
+    // navLink: "/sample",
+    children: [
+      {
+        id: "allTicketsList",
+        title: "لیست تیکت ها",
+        icon: <Circle size={12} />,
+        navLink: "/AllTicketsList",
+      },
+      
+  
+    ],
+  },
     {
     id: "buildingManagment",
     title: "مدیریت ساختمان ها  ",
@@ -148,34 +165,13 @@ export default [
   
     ],
   },
+
    {
-    id: "tickettManagment",
-    title: "مدیریت تیکت ها  ",
-    icon: <MessageSquare size={20} />,
-    // navLink: "/sample",
-    children: [
-      {
-        id: "allTicketsList",
-        title: "لیست تیکت ها",
-        icon: <Circle size={12} />,
-        navLink: "/AllTicketsList",
-      },
-      
-  
-    ],
-  },
-   {
-    id: "calender",
+    id: "AdminGroupsManagment",
     title: "  مدیریت گروه های ادمین  ",
     icon: <MessageSquare size={20} />,
     navLink: "/AdminGroups",
  
   },
-  {
-    id: "calender",
-    title: "  تقویم  ",
-    icon: <Calendar size={20} />,
-    navLink: "/Calendar",
- 
-  },
+
 ];

@@ -107,11 +107,7 @@ console.log("userCourses",userCourses);
                             </NavLink>
                         </NavItem>
 
-                        <NavItem>
-                            <NavLink active={active === "5"} onClick={() => toggle("5")}>
-                                نوتیفیکیشن ها
-                            </NavLink>
-                        </NavItem>
+                      
                         <NavItem>
                             <NavLink active={active === "6"} onClick={() => toggle("6")}>
                                 برنامه کلاسهای دانشجو
@@ -161,17 +157,7 @@ console.log("userCourses",userCourses);
                         </CardBody>
                     </Card>
                 </TabPane>
-                <TabPane tabId="5">
-                    <Card className="shadow-sm border-0">
-                        <CardHeader>نوتیفیکیشن ها</CardHeader>
-                        <CardBody>
-                            <div className="mb-2">
-                                <UserNotifList userId={user?.id} />
-                            </div>
-
-                        </CardBody>
-                    </Card>
-                </TabPane>
+              
                 <TabPane tabId="6">
                     <Card className="shadow-sm border-0">
                         <CardHeader>برنامه کلاسهای دانشجو </CardHeader>

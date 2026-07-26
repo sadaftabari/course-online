@@ -50,6 +50,8 @@ export default function AdminTicketChat() {
   useEffect(() => {
     if (!chatDetail) return;
     setMessages((chatDetail.ticketMessages ?? []).map(normalizeMessage));
+    console.log("chatDetail",chatDetail);
+
   }, [chatDetail]);
 
   const ticketStatus = chatDetail?.isDone ? "بسته شده" : "در حال بررسی";

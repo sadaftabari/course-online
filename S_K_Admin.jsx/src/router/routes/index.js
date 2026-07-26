@@ -1,4 +1,3 @@
-// ** React Imports
 import { Fragment, lazy } from "react";
 import { Navigate } from "react-router-dom";
 // ** Layouts
@@ -42,6 +41,8 @@ import { AdminGroups } from "../../pages/AdminGroups/AdminGroups";
 import SessionHomeworkList from "../../pages/Courses/CourseDetails/Main/SessionHomeworkList";
 import { ClassRooms } from "../../pages/ClassRooms/ClassRooms";
 import { CourseSocialMediaGroups } from "../../pages/Courses/CourseSocialMediaGroup/CourseSocialMediaGroups";
+import { AllCourseComments } from "../../pages/Courses/Comments/AllCourseComments";
+import { MyTickets } from "../../pages/MyTickets/MyTickets";
 
 const getLayout = {
   blank: <BlankLayout />,
@@ -98,6 +99,10 @@ const Routes = [
     path: "/AllTicketsList",
     element: <AllTicketsList />,
   },
+    {
+    path: "/MyTickets",
+    element: <MyTickets />,
+  },
   {
     path: "/Adminticketchat/:id",
     element: <AdminTicketChat />,
@@ -146,6 +151,10 @@ const Routes = [
   {
     path: "/CourseTechnologies",
     element: <CourseTechnologies />,
+  },
+    {
+    path: "/AllCourseComments",
+    element: <AllCourseComments />,
   },
   {
     path: "/Users",

@@ -14,11 +14,9 @@ export default function UserComments({userId}) {
 
      const { data: commentsData, isLoading:commentsLoading ,error:commentsError } = useCourseCommentManagement({
             PageNumber: 1,
-            RowsOfPage: 10,
+            RowsOfPage: 100000,
             userId: userId,
-            // Query: search,
-            // Accept: accept,
-            // TeacherId: teacherId,
+          
     
         });
 

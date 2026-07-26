@@ -1,15 +1,15 @@
 // MyAccounts.jsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Plus, Power, User, CheckCircle2, Trash } from "lucide-react";
 import moment from "moment-jalaali";
 import { useGetMyAccounts } from "../../../Hooks/useGetMyAccounts";
 import AddAccountModal from "./AddAccountModal";
 import { useActiveAccount } from "../../../Hooks/useActiveAccount";
 import { useRemoveAccount } from "../../../Hooks/useRemoveAccount";
+import { useOutletContext } from "react-router-dom";
 
 const AccountCard = ({ account, isActive, onToggleActive, onRemoveAccount }) => {
   const fullName = [account.fName, account.lName].filter(Boolean).join(" ") || "نامشخص";
-
 
   const formatDate = (dateString) => {
     if (!dateString) return "نامشخص";
@@ -77,6 +77,12 @@ const AccountCard = ({ account, isActive, onToggleActive, onRemoveAccount }) => 
 };
 
 export const MyAccounts = () => {
+  
+  const { setPageTitle } = useOutletContext();
+
+  useEffect(() => {
+    setPageTitle("اکانت های من");
+  }, [setPageTitle]);
   const { data } = useGetMyAccounts();
   console.log("data",data);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

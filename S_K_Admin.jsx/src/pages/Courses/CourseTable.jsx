@@ -7,13 +7,17 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import Stepper from 'bs-stepper'
 import 'bs-stepper/dist/css/bs-stepper.min.css'
-
-// ** Third Party Components
+import DatePicker from "react-multi-date-picker";
+import DateObject from "react-date-object";
+import persian from "react-date-object/calendars/persian";
+import persian_fa from "react-date-object/locales/persian_fa";
+import gregorian from "react-date-object/calendars/gregorian";
+import gregorian_en from "react-date-object/locales/gregorian_en";
+import TimePicker from "react-multi-date-picker/plugins/time_picker";
 import ReactPaginate from 'react-paginate'
 import DataTable from 'react-data-table-component'
 import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus, X, MoreVertical, Archive, Trash, Edit, Eye, Check } from 'react-feather'
 
-// ** Reactstrap Imports
 import {
   Row,
   Col,
@@ -41,15 +45,33 @@ import { SuccessModal } from './SuccessModal';
 import { generateCourseDescription } from '../../services/generateWithAI';
 import toast from 'react-hot-toast';
 
-const quillModules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline"],
-    [{ color: [] }, { background: [] }],
-    [{ list: "ordered" }, { list: "bullet" }],
-    ["link"],
-    ["clean"],
-  ],
+
+
+const toGregorianISO = (dateObject) => {
+  if (!dateObject) return "";
+  try {
+    // dateObject می‌تونه یک instance از DateObject باشه (چیزی که DatePicker برمی‌گردونه)
+    const jsDate = dateObject?.toDate ? dateObject.toDate() : new Date(dateObject);
+    return jsDate.toISOString();
+  } catch (err) {
+    return "";
+  }
+};
+
+// یک رشته ISO میلادی که از بک‌اند اومده رو برای نمایش به شمسی تبدیل می‌کنه
+const toJalaliDisplay = (isoString, withTime = false) => {
+  if (!isoString) return "-";
+  try {
+    const jalaliDate = new DateObject({
+      date: new Date(isoString),
+      calendar: gregorian,
+      locale: gregorian_en,
+    }).convert(persian, persian_fa);
+
+    return jalaliDate.format(withTime ? "YYYY/MM/DD HH:mm" : "YYYY/MM/DD");
+  } catch (err) {
+    return "-";
+  }
 };
 
 const quillFormats = [
@@ -62,6 +84,7 @@ const quillFormats = [
   "list",
   "bullet",
   "link",
+  "image"
 ];
 const statusObj = {
   active: { title: 'فعال', color: 'light-success' },
@@ -102,7 +125,7 @@ const AddNewModalForm = ({
 
   useEffect(() => {
     stepperInstance.current = new Stepper(stepperRef.current, {
-      linear: false, // چون خودمون validation رو دستی مدیریت می‌کنیم
+      linear: false, 
       animation: true
     });
 
@@ -168,7 +191,41 @@ const AddNewModalForm = ({
   };
 
   const isLastStep = activeStep === steps.length - 1;
+const quillModules = useMemo(() => ({
+    toolbar: {
+        container: [
+            [{ header: [1, 2, 3, false] }],
+            ["bold", "italic", "underline"],
+            [{ color: [] }, { background: [] }],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["link", "image"],
+            ["clean"],
+        ],
+        handlers: {
+            image: function () {
+                const input = document.createElement("input");
+                input.setAttribute("type", "file");
+                input.setAttribute("accept", "image/*");
+                input.click();
 
+                const quill = this.quill;
+
+                input.onchange = () => {
+                    const file = input.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const range = quill.getSelection(true);
+                        quill.insertEmbed(range.index, "image", reader.result);
+                        quill.setSelection(range.index + 1);
+                    };
+                    reader.readAsDataURL(file);
+                };
+            },
+        },
+    },
+}), []);
   return (
     <Form>
       <ModalBody>
@@ -341,16 +398,51 @@ const AddNewModalForm = ({
                   />
                 </Col>
 
+                {/*
+                  نکته مهم:
+                  مقداری که اینجا در Formik ذخیره می‌شه (StartTime/EndTime) همچنان یک
+                  DateObject شمسی هست تا DatePicker بتونه درست نمایشش بده.
+                  تبدیل نهایی به رشته ISO میلادی، فقط لحظه‌ی ارسال به بک‌اند
+                  (در تابع handleAddCourse در کامپوننت CourseTable) انجام می‌شه.
+                */}
                 <Col md="6">
                   <Label>شروع دوره</Label>
-                  <Field name="StartTime" as={Input} type="datetime-local" />
-                  <ErrorMessage name="StartTime" component="div" className="text-danger mt-1" />
+
+                  <DatePicker
+                    value={values.StartTime}
+                    onChange={(date) => setFieldValue("StartTime", date)}
+                    calendar={persian}
+                    locale={persian_fa}
+                    format="YYYY/MM/DD HH:mm"
+                    plugins={[<TimePicker position="bottom" />]}
+                    inputClass="form-control"
+                  />
+
+                  <ErrorMessage
+                    name="StartTime"
+                    component="div"
+                    className="text-danger mt-1"
+                  />
                 </Col>
 
                 <Col md="6">
                   <Label>پایان دوره</Label>
-                  <Field name="EndTime" as={Input} type="datetime-local" />
-                  <ErrorMessage name="EndTime" component="div" className="text-danger mt-1" />
+
+                  <DatePicker
+                    value={values.EndTime}
+                    onChange={(date) => setFieldValue("EndTime", date)}
+                    calendar={persian}
+                    locale={persian_fa}
+                    format="YYYY/MM/DD HH:mm"
+                    plugins={[<TimePicker position="bottom" />]}
+                    inputClass="form-control"
+                  />
+
+                  <ErrorMessage
+                    name="EndTime"
+                    component="div"
+                    className="text-danger mt-1"
+                  />
                 </Col>
 
                 <Col md="12">
@@ -421,8 +513,8 @@ const AddNewModal = ({ open, handleModal, handleAddCourse }) => {
     TeacherId: Yup.string().required("انتخاب مدرس الزامی است"),
     StatusId: Yup.string().required("وضعیت دوره الزامی است"),
     CourseLvlId: Yup.string().required("سطح دوره الزامی است"),
-    StartTime: Yup.string().required("تاریخ شروع الزامی است"),
-    EndTime: Yup.string().required("تاریخ پایان الزامی است"),
+    StartTime: Yup.mixed().required("تاریخ شروع الزامی است"),
+    EndTime: Yup.mixed().required("تاریخ پایان الزامی است"),
   });
 
   return (
@@ -536,8 +628,11 @@ const CourseTable = () => {
     },
     {
       name: 'تاریخ شروع',
-      selector: row => row.startDate,
-      sortable: true
+      // مرتب‌سازی روی مقدار خام میلادی انجام میشه که قابل مقایسه‌ست
+      selector: row => row.startDateRaw,
+      sortable: true,
+      // نمایش به کاربر به‌صورت شمسی
+      cell: row => row.startDateJalali
     },
     {
       name: 'وضعیت',
@@ -576,7 +671,10 @@ const CourseTable = () => {
       email: course.teacher?.gmail || '',
       capacity: course.capacity,
       cost: course.cost,
-      startDate: course.startTime?.slice(0, 10),
+      // مقدار خام میلادی (برای مرتب‌سازی و ارسال احتمالی به جاهای دیگر)
+      startDateRaw: course.startTime,
+      // مقدار نمایشی شمسی (برای کاربر)
+      startDateJalali: toJalaliDisplay(course.startTime),
       statusKey: course.active ? 'active' : 'inactive'
     })) || []
   ), [apiData])
@@ -602,8 +700,8 @@ const CourseTable = () => {
     formData.append("TeacherId", values.TeacherId);
     formData.append("Cost", Number(values.Cost));
     formData.append("UniqeUrlString", values.UniqeUrlString);
-    formData.append("StartTime", values.StartTime);
-    formData.append("EndTime", values.EndTime);
+    formData.append("StartTime", toGregorianISO(values.StartTime));
+    formData.append("EndTime", toGregorianISO(values.EndTime));
     formData.append("GoogleSchema", values.GoogleSchema);
     formData.append("GoogleTitle", values.GoogleTitle);
     formData.append("ShortLink", values.ShortLink);

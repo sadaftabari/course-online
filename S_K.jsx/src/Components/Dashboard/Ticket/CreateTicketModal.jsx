@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { useCreateTicket } from "../../../Hooks/useCreateTicket";
+import { useGetTicketAutoComplete } from "../../../Hooks/useGetTicketAutoComplete";
 
 export default function CreateTicketModal({
   isOpen,
@@ -9,6 +10,10 @@ export default function CreateTicketModal({
 }) {
   const [problem, setProblem] = useState("");
 
+  const {
+    data: suggestions,
+    isLoading: isLoadingSuggestions,
+  } = useGetTicketAutoComplete(problem);
   const { mutate, isPending } = useCreateTicket();
 
   const handleSubmit = (e) => {
@@ -62,13 +67,29 @@ export default function CreateTicketModal({
 
         <form onSubmit={handleSubmit}>
 
-          <textarea
-            rows={5}
-            value={problem}
-            onChange={(e) => setProblem(e.target.value)}
-            placeholder="شرح مشکل..."
-            className="w-full border rounded-xl p-3 resize-none focus:outline-none focus:ring-2 focus:ring-[#3E8D88]"
-          />
+       <textarea
+  rows={5}
+  value={problem}
+  onChange={(e) => setProblem(e.target.value)}
+  placeholder="شرح مشکل..."
+  className="w-full border rounded-xl p-3 resize-none focus:outline-none focus:ring-2 focus:ring-[#3E8D88]"
+/>
+{suggestions?.length > 0 && (
+  <div className="mt-2 rounded-xl border bg-white shadow-sm">
+
+    {suggestions.map((item) => (
+      <button
+        type="button"
+        key={item.id}
+        onClick={() => setProblem(item.text)}
+        className="block w-full text-right px-3 py-2 text-sm hover:bg-gray-100"
+      >
+        {item.text}
+      </button>
+    ))}
+
+  </div>
+)}
 
           <div className="flex justify-end gap-3 mt-5">
 

@@ -224,3 +224,14 @@
     }
   }
 }
+.dark-layout {
+  .react-dataTable {
+
+    div[class*="gocYik"],
+    div[class*="isyjeR"] {
+      background-color: $theme-dark-card-bg !important;
+      color: $theme-dark-body-color !important;
+    }
+
+  }
+}

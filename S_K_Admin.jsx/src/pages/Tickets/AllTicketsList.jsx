@@ -234,7 +234,6 @@ const TicketTable = () => {
 
     const totalCount = apiData?.totalCount ?? tableData.length
 
-    // ** Function to handle filter - فقط مقدار اینپوت رو ست می‌کنه؛ useEffect بالا debounce و آپدیت Query رو انجام میده
     const handleFilter = e => {
         setSearchValue(e.target.value)
     }
@@ -244,10 +243,8 @@ const TicketTable = () => {
         setPageNumber(page.selected + 1)
     }
 
-    // ** تعداد کل صفحات بر اساس totalCount که از سرور میاد
     const pageCount = Math.ceil((totalCount || 0) / rowsOfPage) || 1
 
-    // ** Custom Pagination
     const CustomPagination = () => (
         <ReactPaginate
             previousLabel=''

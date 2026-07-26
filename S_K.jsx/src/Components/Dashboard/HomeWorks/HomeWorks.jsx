@@ -1,8 +1,44 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useGetStudentHomeworkList } from '../../../Hooks/useGetStudentHomeworkList';
-import { BookOpen, Users, Calendar, Send, X, UploadCloud, CheckCircle, Loader2, FileText, Trash2 } from 'lucide-react';
+import {
+    BookOpen,
+    Users,
+    Calendar,
+    Send,
+    X,
+    UploadCloud,
+    CheckCircle,
+    Loader2,
+    FileText,
+    Trash2,
+    Code2,
+    FolderUp,
+} from 'lucide-react';
+
 import { useAddExerciseFile } from '../../../Hooks/useAddExerciseFile';
 import { useAddCourseUserHomeWork } from '../../../Hooks/useAddCourseUserHomeWork';
+import { useOutletContext } from 'react-router-dom';
+import CodeEditor from '../Editor';
+
+const CODE_LANGUAGES = [
+    { value: 'javascript', label: 'JavaScript', ext: 'js' },
+    { value: 'typescript', label: 'TypeScript', ext: 'ts' },
+    { value: 'python', label: 'Python', ext: 'py' },
+    { value: 'java', label: 'Java', ext: 'java' },
+    { value: 'csharp', label: 'C#', ext: 'cs' },
+    { value: 'cpp', label: 'C++', ext: 'cpp' },
+    { value: 'html', label: 'HTML', ext: 'html' },
+    { value: 'css', label: 'CSS', ext: 'css' },
+    { value: 'json', label: 'JSON', ext: 'json' },
+];
+
+const getStarterCode = (langValue) => {
+    const lang = CODE_LANGUAGES.find((l) => l.value === langValue);
+    if (lang?.value === 'python') return '# کد خود را اینجا بنویسید\n';
+    if (lang?.value === 'html') return '<!-- کد خود را اینجا بنویسید -->\n';
+    if (lang?.value === 'css') return '/* کد خود را اینجا بنویسید */\n';
+    return '// کد خود را اینجا بنویسید\n';
+};
 
 export const HomeWorks = () => {
     const {
@@ -28,6 +64,17 @@ export const HomeWorks = () => {
     const [uploadSuccess, setUploadSuccess] = useState(false);
     const [uploadedCount, setUploadedCount] = useState(0);
 
+    // --- حالت ارسال: آپلود فایل یا نوشتن کد در ادیتور ---
+    const [submitMode, setSubmitMode] = useState('file'); // 'file' | 'code'
+    const [codeLanguage, setCodeLanguage] = useState('javascript');
+    const [codeContent, setCodeContent] = useState(getStarterCode('javascript'));
+
+    const { setPageTitle } = useOutletContext();
+
+    useEffect(() => {
+        setPageTitle("تکالیف من");
+    }, [setPageTitle]);
+
     const openModal = async (hw) => {
         setSelectedHomework(hw);
         setModalOpen(true);
@@ -38,6 +85,9 @@ export const HomeWorks = () => {
         setUploadError(null);
         setUploadSuccess(false);
         setUploadedCount(0);
+        setSubmitMode('file');
+        setCodeLanguage('javascript');
+        setCodeContent(getStarterCode('javascript'));
 
         await handleStepOne(hw);
     };
@@ -86,9 +136,49 @@ export const HomeWorks = () => {
         setSelectedFiles(prev => prev.filter((_, i) => i !== index));
     };
 
+    // زبان ادیتور را عوض می‌کند.
+    // اگر کاربر هنوز چیزی ننوشته (فقط کد استارتر قبلیه)، استارتر زبان جدید جایگزین می‌شه.
+    // در غیر این صورت کد نوشته‌شدهٔ کاربر دست‌نخورده می‌مونه.
+    const handleLanguageChange = (value) => {
+        setCodeContent((prev) => {
+            const isUntouched = CODE_LANGUAGES.some((l) => prev === getStarterCode(l.value));
+            return isUntouched ? getStarterCode(value) : prev;
+        });
+        setCodeLanguage(value);
+    };
+
+    const handleEditorChange = (value) => {
+        setCodeContent(value ?? "");
+    };
+
+    const handleAddCodeAsFile = () => {
+        if (!codeContent.trim()) {
+            return;
+        }
+
+        const lang = CODE_LANGUAGES.find(
+            x => x.value === codeLanguage
+        );
+
+        const file = new File(
+            [codeContent],
+            `solution-${Date.now()}.${lang.ext}`,
+            {
+                type: "text/plain"
+            }
+        );
+
+        setSelectedFiles(prev => [
+            ...prev,
+            file
+        ]);
+
+        setSubmitMode("file");
+    };
+
     const handleUpload = async () => {
         if (selectedFiles.length === 0) {
-            setUploadError("لطفاً حداقل یک فایل انتخاب کنید");
+            setUploadError("لطفاً حداقل یک فایل انتخاب کنید یا کد خود را اضافه کنید");
             return;
         }
 
@@ -99,7 +189,6 @@ export const HomeWorks = () => {
         try {
             for (let i = 0; i < selectedFiles.length; i++) {
                 const file = selectedFiles[i];
-
 
                 await uploadExerciseFile({
                     CouresUserHomeWorkId: approvedId,
@@ -155,9 +244,8 @@ export const HomeWorks = () => {
     }
 
     return (
-        <div dir="rtl" className="p-6 max-w-6xl mx-auto">
+        <div className="p-6 max-w-6xl mx-auto">
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-gray-800">تکالیف من</h1>
                 <p className="text-gray-500 text-sm mt-1">
                     {homeworkList?.length || 0} تکلیف ثبت شده
                 </p>
@@ -222,8 +310,7 @@ export const HomeWorks = () => {
                     onClick={closeModal}
                 >
                     <div
-                        dir="rtl"
-                        className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative"
+                        className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
@@ -266,35 +353,108 @@ export const HomeWorks = () => {
                             </div>
                         )}
 
-                        {/* --- مرحله ۲: آپلود چند فایل --- */}
+                        {/* --- مرحله ۲: آپلود فایل یا نوشتن کد --- */}
                         {step === 2 && (
                             <div>
                                 <div className="flex items-center gap-2 bg-green-50 text-green-700 text-sm px-3 py-2 rounded-xl mb-4">
                                     <CheckCircle size={16} />
-                                    تکلیف شما تایید شد، نسبت به آپلود فایل اقدام کنید
+                                    تکلیف شما تایید شد، نسبت به ارسال آن اقدام کنید
                                 </div>
 
                                 {!uploadSuccess ? (
                                     <>
-                                        <label
-                                            htmlFor="homework-file"
-                                            className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-xl py-6 cursor-pointer transition-colors"
-                                        >
-                                            <UploadCloud size={26} className="text-gray-400" />
-                                            <span className="text-sm text-gray-500">
-                                                برای انتخاب فایل (چندتایی) کلیک کنید
-                                            </span>
-                                            <input
-                                                id="homework-file"
-                                                type="file"
-                                                multiple
-                                                className="hidden"
-                                                onChange={handleFileChange}
-                                                disabled={uploading}
-                                            />
-                                        </label>
+                                        {/* تب انتخاب حالت ارسال */}
+                                        <div className="flex bg-gray-100 rounded-xl p-1 mb-4">
+                                            <button
+                                                onClick={() => setSubmitMode('file')}
+                                                className={`flex-1 inline-flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg transition-colors ${submitMode === 'file'
+                                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                                    : 'text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                            >
+                                                <FolderUp size={15} />
+                                                آپلود فایل
+                                            </button>
+                                            <button
+                                                onClick={() => setSubmitMode('code')}
+                                                className={`flex-1 inline-flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg transition-colors ${submitMode === 'code'
+                                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                                    : 'text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                            >
+                                                <Code2 size={15} />
+                                                نوشتن کد
+                                            </button>
+                                        </div>
 
-                                        {/* لیست فایل‌های انتخاب‌شده */}
+                                        {/* حالت آپلود فایل */}
+                                        {submitMode === 'file' && (
+                                            <label
+                                                htmlFor="homework-file"
+                                                className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-xl py-6 cursor-pointer transition-colors"
+                                            >
+                                                <UploadCloud size={26} className="text-gray-400" />
+                                                <span className="text-sm text-gray-500">
+                                                    برای انتخاب فایل (چندتایی) کلیک کنید
+                                                </span>
+                                                <input
+                                                    id="homework-file"
+                                                    type="file"
+                                                    multiple
+                                                    className="hidden"
+                                                    onChange={handleFileChange}
+                                                    disabled={uploading}
+                                                />
+                                            </label>
+                                        )}
+
+                                        {/* حالت نوشتن کد */}
+                                        {submitMode === 'code' && (
+                                            <div>
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <label className="text-sm text-gray-600">زبان برنامه‌نویسی</label>
+                                                    <select
+                                                        value={codeLanguage}
+                                                        onChange={(e) => handleLanguageChange(e.target.value)}
+                                                        className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 outline-none focus:border-indigo-400"
+                                                    >
+                                                        {CODE_LANGUAGES.map((lang) => (
+                                                            <option key={lang.value} value={lang.value}>
+                                                                {lang.label}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+
+                                                {/* dir="ltr" لازمه چون Monaco داخل کانتینر RTL درست کار نمی‌کنه */}
+                                                <div
+                                                    dir="ltr"
+                                                    className="border border-gray-200 rounded-xl overflow-hidden"
+                                                    style={{
+                                                        height: "400px",
+                                                        width: "100%",
+                                                        position: "relative",
+                                                        zIndex: 10,
+                                                    }}
+                                                >
+                                                    <CodeEditor
+                                                        language={codeLanguage}
+                                                        value={codeContent}
+                                                        onChange={handleEditorChange}
+                                                    />
+                                                </div>
+
+                                                <button
+                                                    onClick={handleAddCodeAsFile}
+                                                    disabled={!codeContent.trim()}
+                                                    className="w-full mt-3 inline-flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-900 disabled:bg-gray-300 text-white text-sm font-medium py-2.5 rounded-xl transition-colors"
+                                                >
+                                                    <Code2 size={16} />
+                                                    افزودن کد به فایل‌های ارسالی
+                                                </button>
+                                            </div>
+                                        )}
+
                                         {selectedFiles.length > 0 && (
                                             <div className="mt-3 flex flex-col gap-2 max-h-40 overflow-y-auto">
                                                 {selectedFiles.map((file, index) => (
@@ -303,7 +463,11 @@ export const HomeWorks = () => {
                                                         className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2"
                                                     >
                                                         <div className="flex items-center gap-2 min-w-0">
-                                                            <FileText size={16} className="text-indigo-500 flex-shrink-0" />
+                                                            {file.name.startsWith('solution-') ? (
+                                                                <Code2 size={16} className="text-emerald-500 flex-shrink-0" />
+                                                            ) : (
+                                                                <FileText size={16} className="text-indigo-500 flex-shrink-0" />
+                                                            )}
                                                             <span className="text-sm text-gray-700 truncate">
                                                                 {file.name}
                                                             </span>
@@ -336,12 +500,12 @@ export const HomeWorks = () => {
                                             {uploading ? (
                                                 <>
                                                     <Loader2 size={16} className="animate-spin" />
-                                                    در حال آپلود ({uploadedCount}/{selectedFiles.length})...
+                                                    در حال ارسال ({uploadedCount}/{selectedFiles.length})...
                                                 </>
                                             ) : (
                                                 <>
                                                     <UploadCloud size={16} />
-                                                    آپلود {selectedFiles.length > 0 ? `(${selectedFiles.length} فایل)` : "فایل"}
+                                                    ارسال {selectedFiles.length > 0 ? `(${selectedFiles.length} فایل)` : ""}
                                                 </>
                                             )}
                                         </button>
@@ -350,7 +514,7 @@ export const HomeWorks = () => {
                                     <div className="flex flex-col items-center justify-center py-6 text-green-600">
                                         <CheckCircle size={40} className="mb-2" />
                                         <p className="text-sm font-medium">
-                                            {uploadedCount} فایل با موفقیت آپلود شد
+                                            {uploadedCount} فایل با موفقیت ارسال شد
                                         </p>
                                         <button
                                             onClick={closeModal}
@@ -368,3 +532,5 @@ export const HomeWorks = () => {
         </div>
     );
 };
+
+export default HomeWorks;

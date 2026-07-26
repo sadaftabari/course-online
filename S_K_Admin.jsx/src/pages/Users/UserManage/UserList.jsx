@@ -36,6 +36,7 @@ import {
     Users,
     Eye
 } from "react-feather";
+
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import ReactPaginate from "react-paginate";
@@ -51,9 +52,68 @@ import ComponentSpinner from "../../../@core/components/spinner/Loading-spinner"
 // ** Add New Level Modal
 // ====================================================
 
+const darkStyles = {
+  table: {
+    style: {
+      backgroundColor: "#283046",
+    },
+  },
+
+  headRow: {
+    style: {
+      backgroundColor: "#161D31",
+      color: "#fff",
+    },
+  },
+
+  headCells: {
+    style: {
+      color: "#fff",
+    },
+  },
+
+  rows: {
+    style: {
+      backgroundColor: "#283046",
+      color: "#fff",
+    },
+    highlightOnHoverStyle: {
+      backgroundColor: "#161D31",
+    },
+  },
+
+  cells: {
+    style: {
+      color: "#fff",
+    },
+  },
+
+  pagination: {
+    style: {
+      backgroundColor: "#283046",
+      color: "#fff",
+    },
+  },
+};
+
 
 export const UserList = () => {
+const [isDark, setIsDark] = useState(
+  document.body.classList.contains("dark-layout")
+);
 
+useEffect(() => {
+  const observer = new MutationObserver(() => {
+    setIsDark(document.body.classList.contains("dark-layout"));
+  });
+
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+
+  return () => observer.disconnect();
+}, []);
 
     const [modal, setModal] = useState(false);
     const [currentPage, setCurrentPage] = useState(0);
@@ -510,16 +570,17 @@ export const UserList = () => {
 
                 </Row>
 
-                <div className="react-dataTable">
-                    <DataTable
-                        noHeader
-                        columns={columns}
-                        data={tableData}
-                        pagination
-                        paginationServer
-                        paginationComponent={CustomPagination}
-                    />
-                </div>
+           <div className="react-dataTable">
+<DataTable
+  noHeader
+  columns={columns}
+  data={tableData}
+  pagination
+  paginationServer
+  paginationComponent={CustomPagination}
+  customStyles={isDark ? darkStyles : ""}
+/>
+</div>
             </Card>
 
         </Fragment>

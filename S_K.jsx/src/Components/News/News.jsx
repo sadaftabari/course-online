@@ -199,7 +199,7 @@ const News = () => {
           />
 
           <img
-            className="absolute left-0 md:left-110 z-0"
+            className="absolute left-0 md:left-105 z-0"
             src="/courselist/Squre.png"
             alt=""
           />
@@ -296,7 +296,7 @@ const News = () => {
                 </div>
 
                 {isCategoryOpen && (
-                  <div className="absolute z-50 mt-2 w-full bg-white dark:bg-[#1a1a1a] border border-[#E5E5E5] dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3">
+                  <div className="absolute z-50 mt-2 w-full bg-white dark:bg-[#1a1a1a] border border-[#E5E5E5] dark:border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-3 max-h-52 overflow-y-auto">
                     {categories.map((cat) => (
                       <label
                         key={cat.id}

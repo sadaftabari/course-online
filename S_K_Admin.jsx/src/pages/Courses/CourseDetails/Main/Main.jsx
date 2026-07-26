@@ -23,24 +23,77 @@ import CourseDetailGroupList from "../CourseDetailGroupList";
 import useCourseCommentManagement from "../../../../utility/hooks/useCourseCommentManagement";
 
 export const Main = ({ course }) => {
-  const { data: commentsData, isLoading:commentsLoading ,error:commentsError } = useCourseCommentManagement({
-            PageNumber: 1,
-            RowsOfPage: 10000000,
-      
-    
-        });
-        console.log("course",course);
-        const courseComments = commentsData?.comments?.filter(
-  (comment) => comment.courseId === course.courseId
-);
+  const { data: commentsData, isLoading: commentsLoading, error: commentsError } = useCourseCommentManagement({
+    PageNumber: 1,
+    RowsOfPage: 10000000,
+  });
 
-console.log("courseComments", courseComments);
-  console.log(11111, commentsData);
+  const courseComments = commentsData?.comments?.filter(
+    (comment) => comment.courseId === course.courseId
+  );
 
   const [active, setActive] = useState("1");
 
   const toggle = (tab) => {
     if (active !== tab) setActive(tab);
+  };
+
+  const renderDescription = (description) => {
+    if (!description) {
+      return <p>توضیحی ثبت نشده است</p>;
+    }
+
+
+    try {
+      const data = JSON.parse(description);
+
+      if (data && typeof data === "object" && Array.isArray(data.blocks)) {
+        return data.blocks.map((block, index) => {
+          switch (block.type) {
+            case "header":
+              switch (block.data.level) {
+                case 1:
+                  return <h1 key={index}>{block.data.text}</h1>;
+                case 2:
+                  return <h2 key={index}>{block.data.text}</h2>;
+                case 3:
+                  return <h3 key={index}>{block.data.text}</h3>;
+                default:
+                  return <h4 key={index}>{block.data.text}</h4>;
+              }
+
+            case "paragraph":
+              return <p key={index}>{block.data.text}</p>;
+
+            case "list":
+              return block.data.style === "ordered" ? (
+                <ol key={index}>
+                  {block.data.items.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ol>
+              ) : (
+                <ul key={index}>
+                  {block.data.items.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              );
+
+            default:
+              return null;
+          }
+        });
+      }
+    } catch {
+    }
+
+    return (
+      <div
+        className="ql-editor p-0"
+        dangerouslySetInnerHTML={{ __html: description }}
+      />
+    );
   };
 
   return (
@@ -89,7 +142,7 @@ console.log("courseComments", courseComments);
                 منتورها
               </NavLink>
             </NavItem>
-              <NavItem>
+            <NavItem>
               <NavLink active={active === "8"} onClick={() => toggle("8")}>
                 گروه ها
               </NavLink>
@@ -98,29 +151,17 @@ console.log("courseComments", courseComments);
         </CardBody>
       </Card>
 
-      {/* 🔷 CONTENT */}
       <TabContent activeTab={active}>
 
-        {/* 1 */}
         <TabPane tabId="1">
           <Card className="shadow-sm border-0">
             <CardHeader>توضیح دوره</CardHeader>
-    <CardBody>
-  {course?.describe ? (
-    <div
-      className="ql-editor"
-      dangerouslySetInnerHTML={{
-        __html: course.describe,
-      }}
-    />
-  ) : (
-    <p className="mb-0">توضیحی ثبت نشده است</p>
-  )}
-</CardBody>
+            <CardBody>
+              {renderDescription(course.describe)}
+            </CardBody>
           </Card>
         </TabPane>
 
-        {/* 2 PAYMENTS */}
         <TabPane tabId="2">
           <div className="row g-2">
             <div className="col-12">
@@ -129,7 +170,6 @@ console.log("courseComments", courseComments);
           </div>
         </TabPane>
 
-        {/* 3 CHART */}
         <TabPane tabId="3">
           <Card className="shadow-sm border-0">
             <CardBody>
@@ -138,7 +178,6 @@ console.log("courseComments", courseComments);
           </Card>
         </TabPane>
 
-        {/* 4 STUDENTS */}
         <TabPane tabId="4">
           <Card className="shadow-sm border-0">
             <CardHeader>دانشجویان</CardHeader>
@@ -151,7 +190,6 @@ console.log("courseComments", courseComments);
           </Card>
         </TabPane>
 
-        {/* 5 SCHEDULE */}
         <TabPane tabId="5">
           <Card className="shadow-sm border-0">
             <CardHeader>زمان‌بندی کلاس‌ها</CardHeader>
@@ -161,17 +199,15 @@ console.log("courseComments", courseComments);
           </Card>
         </TabPane>
 
-
-
         <TabPane tabId="6">
           <CourseComments
             commentdata={courseComments}
             commentisLoading={commentsLoading}
             commenterror={commentsError}
             courseId={course?.courseId}
-
           />
         </TabPane>
+
         <TabPane tabId="7">
           <Card className="shadow-sm border-0">
             <CardHeader>منتورهای دوره</CardHeader>
@@ -180,6 +216,7 @@ console.log("courseComments", courseComments);
             </CardBody>
           </Card>
         </TabPane>
+
         <TabPane tabId="8">
           <Card className="shadow-sm border-0">
             <CardHeader>گروه های دوره</CardHeader>
@@ -189,7 +226,7 @@ console.log("courseComments", courseComments);
           </Card>
         </TabPane>
       </TabContent>
-      
+
     </div>
   );
 };

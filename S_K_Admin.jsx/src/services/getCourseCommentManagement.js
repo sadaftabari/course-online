@@ -19,6 +19,8 @@ export const getCourseCommentManagement = async ({
   if (SortType) params.SortType = SortType;
   if (Query) params.Query = Query;
   if (Accept !== undefined && Accept !== "") params.Accept = Accept;
+  console.log("params",params);
+  
   if (TeacherId) params.TeacherId = TeacherId;
   if (userId) params.userId = userId;
 

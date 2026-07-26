@@ -12,7 +12,6 @@ export default function UserDetailsPage() {
   const { data, isLoading, isError } = useUserDetails(id);
   
 
-  // 🔥 LOADING STATE
   if (isLoading) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ height: "60vh" }}>
@@ -22,7 +21,6 @@ export default function UserDetailsPage() {
     );
   }
 
-  // 🔥 ERROR STATE (مثلاً اینترنت قطع)
   if (isError || !data) {
     return (
       <div className="d-flex flex-column justify-content-center align-items-center" style={{ height: "60vh" }}>
@@ -37,10 +35,8 @@ export default function UserDetailsPage() {
   return (
     <div className="d-flex flex-column gap-2">
 
-      {/* 🟢 HEADER */}
       <UserHeader user={data} />
 
-      {/* 🟡 MAIN + SIDEBAR */}
       <div className="row g-2">
 
         {/* MAIN */}

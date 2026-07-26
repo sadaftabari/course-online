@@ -184,10 +184,10 @@ const VerticalLayout = (props) => {
             />
           )}
         </div>
+        
       </Navbar>
       {children}
 
-      {/* Vertical Nav Menu Overlay */}
       <div
         className={classnames("sidenav-overlay", {
           show: menuVisibility,

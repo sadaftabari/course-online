@@ -5,10 +5,11 @@ import { Fragment } from "react";
 import NavbarUser from "./NavbarUser";
 
 // ** Third Party Components
-import { Sun, Moon, Menu } from "react-feather";
+import { Sun, Moon, Menu, Calendar } from "react-feather";
 
 // ** Reactstrap Imports
 import { NavItem, NavLink } from "reactstrap";
+import { Link } from "react-router-dom";
 
 const ThemeNavbar = (props) => {
   // ** Props
@@ -25,6 +26,7 @@ const ThemeNavbar = (props) => {
 
   return (
     <Fragment>
+      
       <div className="bookmark-wrapper d-flex align-items-center">
         <ul className="navbar-nav d-xl-none">
           <NavItem className="mobile-menu me-auto">
@@ -40,6 +42,11 @@ const ThemeNavbar = (props) => {
           <NavLink className="nav-link-style">
             <ThemeToggler />
           </NavLink>
+        </NavItem>
+         <NavItem className="d-none d-lg-block">
+         <NavLink tag={Link} to="/Calendar" className="nav-link-style">
+    <Calendar />
+  </NavLink>
         </NavItem>
       </div>
       <NavbarUser skin={skin} setSkin={setSkin} />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Fragment } from "react";
+import React, { useState, useEffect, useRef, useMemo, Fragment } from "react";
 import {
     Modal,
     ModalHeader,
@@ -9,6 +9,7 @@ import {
     Col,
     Input,
     Label,
+    
 } from "reactstrap";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
@@ -38,16 +39,6 @@ const steps = [
     { title: 'محتوا', subtitle: 'توضیح کوتاه، توضیحات و کلمات کلیدی' },
     { title: 'سئو', subtitle: 'Google Title و Describe' }
 ]
-const quillModules = {
-    toolbar: [
-        [{ header: [1, 2, 3, false] }],
-        ["bold", "italic", "underline"],
-        [{ color: [] }, { background: [] }],
-        [{ list: "ordered" }, { list: "bullet" }],
-        ["link"],
-        ["clean"],
-    ],
-};
 
 const quillFormats = [
     "header",
@@ -59,6 +50,7 @@ const quillFormats = [
     "list",
     "bullet",
     "link",
+    "image",
 ];
 
 const AddNewsModalForm = ({ categorieList, setFieldValue, values, isPending, news, toggle, validateForm, touched, setTouched }) => {
@@ -68,6 +60,7 @@ const AddNewsModalForm = ({ categorieList, setFieldValue, values, isPending, new
 
     const stepperRef = useRef(null);
     const stepperInstance = useRef(null);
+
 
     useEffect(() => {
         stepperInstance.current = new Stepper(stepperRef.current, {
@@ -135,6 +128,42 @@ const AddNewsModalForm = ({ categorieList, setFieldValue, values, isPending, new
         setActiveStep(prevStep);
         stepperInstance.current.previous();
     };
+
+const quillModules = useMemo(() => ({
+    toolbar: {
+        container: [
+            [{ header: [1, 2, 3, false] }],
+            ["bold", "italic", "underline"],
+            [{ color: [] }, { background: [] }],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["link", "image"],
+            ["clean"],
+        ],
+        handlers: {
+            image: function () {
+                const input = document.createElement("input");
+                input.setAttribute("type", "file");
+                input.setAttribute("accept", "image/*");
+                input.click();
+
+                const quill = this.quill;
+
+                input.onchange = () => {
+                    const file = input.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const range = quill.getSelection(true);
+                        quill.insertEmbed(range.index, "image", reader.result);
+                        quill.setSelection(range.index + 1);
+                    };
+                    reader.readAsDataURL(file);
+                };
+            },
+        },
+    },
+}), []);
 
     const isLastStep = activeStep === steps.length - 1;
 
@@ -239,20 +268,20 @@ const AddNewsModalForm = ({ categorieList, setFieldValue, values, isPending, new
                                             {aiLoading ? "در حال تولید..." : "✨ تولید با AI"}
                                         </Button>
                                     </div>
-    <ReactQuill
-    theme="snow"
-    value={values.Describe}
-    onChange={(value) => setFieldValue("Describe", value)}
-    modules={quillModules}
-    formats={quillFormats}
-    placeholder="توضیحات خبر را وارد کنید..."
-/>
+                                    <ReactQuill
+                                        theme="snow"
+                                        value={values.Describe}
+                                        onChange={(value) => setFieldValue("Describe", value)}
+                                        modules={quillModules}
+                                        formats={quillFormats}
+                                        placeholder="توضیحات خبر را وارد کنید..."
+                                    />
 
-<ErrorMessage
-    name="Describe"
-    component="div"
-    className="text-danger small mt-1"
-/>
+                                    <ErrorMessage
+                                        name="Describe"
+                                        component="div"
+                                        className="text-danger small mt-1"
+                                    />
                                 </Col>
 
                                 <Col md="12">

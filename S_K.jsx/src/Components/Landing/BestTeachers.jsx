@@ -3,8 +3,10 @@ import { MoveLeft, MoveRight } from "lucide-react";
 import TeacherCard from "../global/BestTeacherCard";
 import { GetTeachers } from "../../Services/GetTeachers";
 import BestTeacherCard from "../global/BestTeacherCard";
+import { useTranslation } from "react-i18next";
 
 const BestTeachers = () => {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(1);
 
 
@@ -51,7 +53,7 @@ const BestTeachers = () => {
           <img className="w-4" src="/Polygon2.png" alt="" />
 
           <div className="text-[#4B4B4B] dark:text-gray-300 font-bold text-sm sm:text-base">
-            با هر استاد ، یک موفقیت
+            {t("landing.sections.teachersTitle")}
           </div>
 
           <img className="w-2" src="/Polygon1.png" alt="" />
@@ -60,7 +62,7 @@ const BestTeachers = () => {
         </div>
 
         <div className="font-bold text-[20px] sm:text-[28px] text-black dark:text-white mb-10">
-          با برترین استادان جهان آشنا شو
+          {t("landing.sections.teachersHeading")}
         </div>
 
       </div>

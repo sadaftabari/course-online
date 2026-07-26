@@ -239,7 +239,7 @@ export const CourseList = () => {
             dir="rtl"
           />
           <img
-            className="absolute left-0 md:left-110 z-0"
+            className="absolute left-0 md:left-105 z-0"
             src="/courselist/Squre.png"
             alt=""
           />

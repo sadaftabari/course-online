@@ -4,31 +4,33 @@ import NewCardSkeleton from "../Skeletons/NewCardSkeleton";
 import NewsCard from "../global/NewsCard";
 import { MoveLeft, MoveRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const HotNews = () => {
+  const { t } = useTranslation();
   const [topNewList, setTopNewList] = useState([]);
   const [isLoadingTopNews, setIsLoadingTopNews] = useState(true);
 
   const [currentPage, setCurrentPage] = useState(0);
   const [newsPerPage, setNewsPerPage] = useState(2);
 
-async function fetchNews() {
-  try {
-    setIsLoadingTopNews(true);
+  async function fetchNews() {
+    try {
+      setIsLoadingTopNews(true);
 
-    const news = await GetTopNewsList();
+      const news = await GetTopNewsList();
 
-    setTopNewList(
-      Array.isArray(news) ? news.slice(0, 6) : []
-    );
+      setTopNewList(
+        Array.isArray(news) ? news.slice(0, 6) : []
+      );
 
-    setCurrentPage(0);
-  } catch (error) {
-    console.log(error);
-  } finally {
-    setIsLoadingTopNews(false);
+      setCurrentPage(0);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsLoadingTopNews(false);
+    }
   }
-}
 
   useEffect(() => {
     fetchNews();
@@ -79,7 +81,7 @@ async function fetchNews() {
           <img className="w-4" src="/Polygon2.png" alt="" />
 
           <div className="text-[#4B4B4B] dark:text-gray-300 font-bold text-sm sm:text-base">
-            با هر خبر ، از همه جلوتر
+            {t("landing.sections.newsTitle")}
           </div>
 
           <img className="w-2" src="/Polygon1.png" alt="" />
@@ -88,12 +90,12 @@ async function fetchNews() {
         </div>
 
         <div className="font-bold text-[20px] sm:text-[28px] text-black dark:text-white">
-          خبر های داغ دریچه ای به دنیای تازه ها
+          {t("landing.sections.newsHeading")}
         </div>
 
       </div>
 
-      
+
       {isLoadingTopNews ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
           <NewCardSkeleton />
@@ -103,7 +105,7 @@ async function fetchNews() {
       ) : (
         <>
 
-          
+
           <div className="w-full flex justify-center">
             <div className="flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full place-items-center">
               {currentNews.map((news) => (
@@ -112,18 +114,18 @@ async function fetchNews() {
             </div>
           </div>
 
-         
+
           <div className="sm:hidden mt-4">
             <button className="px-6 py-2 border-2 border-[#9B0EE1] text-[#9B0EE1] dark:text-[#C084FC] rounded-md hover:bg-[#9B0EE1] hover:text-white transition">
               بیشتر ببینید
             </button>
           </div>
 
-        
+
           {totalPages > 1 && (
             <div className="hidden sm:flex items-center justify-between w-full max-w-7xl mt-8 px-4 flex-row-reverse">
 
-            
+
               <div className="flex gap-2">
 
                 <button
@@ -144,27 +146,26 @@ async function fetchNews() {
 
               </div>
 
-           
+
               <div className="flex gap-2">
                 {Array.from({ length: totalPages }).map((_, i) => (
                   <button
                     key={i}
                     onClick={() => setCurrentPage(i)}
-                    className={`h-3 rounded-full transition-all ${
-                      currentPage === i
+                    className={`h-3 rounded-full transition-all ${currentPage === i
                         ? "w-8 bg-[#9B0EE1]"
                         : "w-3 bg-gray-300 dark:bg-gray-700"
-                    }`}
+                      }`}
                   />
                 ))}
               </div>
 
-            
+
               <Link
                 to={"/News"}
                 className="px-6 py-2 border-2 border-[#9B0EE1] text-[#9B0EE1] dark:text-[#C084FC] rounded-md hover:bg-[#9B0EE1] hover:text-white transition"
               >
-                بیشتر ببینید
+                {t("landing.sections.coursesMore")}
               </Link>
 
             </div>

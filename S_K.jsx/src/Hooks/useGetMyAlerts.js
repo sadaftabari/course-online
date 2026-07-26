@@ -5,5 +5,6 @@ export const useGetMyAlerts = () => {
   return useQuery({
     queryKey: ["myAlerts"],
     queryFn: getMyAlerts,
+
   });
 };

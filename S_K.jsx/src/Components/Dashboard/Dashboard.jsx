@@ -350,7 +350,7 @@ export default function DashboardHeader() {
           <CommentsSection />
         </div>
       </div>
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-3">
+      {/* <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-3">
         <div className="bg-[#4D4D4D] rounded-t-[25px] rounded-b-[25px] h-18 flex flex-row-reverse items-center justify-around shadow-xl">
           <button className="text-gray-300">
             <Home size={24} />
@@ -373,7 +373,7 @@ export default function DashboardHeader() {
             <MoreVertical size={24} />
           </button>
         </div>
-      </div>
+      </div> */}
 
       <div
         onClick={() => setOpenMenu(false)}

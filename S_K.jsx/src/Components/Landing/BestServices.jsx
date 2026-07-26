@@ -1,6 +1,8 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const BestServices = () => {
+  const { t } = useTranslation();
   return (
     <section className="hidden md:block w-full mt-16 px-4 overflow-hidden  transition-colors duration-300">
 
@@ -12,7 +14,7 @@ const BestServices = () => {
           <img className="w-4" src="/Polygon2.png" alt="" />
 
           <span className="text-[#4B4B4B] dark:text-gray-300 font-bold text-sm sm:text-base text-center">
-            خدمات حرفه ای ، کیفیت بی نظیر
+            {t("landing.sections.servicesTitle")}
           </span>
 
           <img className="w-2" src="/Polygon1.png" alt="" />
@@ -21,7 +23,7 @@ const BestServices = () => {
         </div>
 
         <h2 className="font-bold text-[22px] lg:text-[28px] text-center text-black dark:text-white">
-          خدمات ما، راهی به سوی موفقیت شما
+          {t("landing.sections.servicesHeading")}
         </h2>
 
       </div>
@@ -56,9 +58,7 @@ const BestServices = () => {
             <div className="absolute inset-0 bg-black/20 dark:bg-black/50" />
 
             <div className="absolute bottom-20 left-0 right-0 text-center font-bold text-[18px] md:text-[20px] xl:text-[24px] text-white px-4 leading-10">
-              تجربه‌ای بی‌نظیر با خدمات ما،
-              <br />
-              از شروع تا پایان!
+              {t("landing.sections.servicesBanner")}
             </div>
 
             <div className="absolute bottom-6 left-0 right-0 flex gap-3 justify-center items-center">

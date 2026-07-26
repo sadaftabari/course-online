@@ -1,0 +1,67 @@
+{
+    "landing": {
+        "academyName": "Academy",
+        "academyBrand": "Dr. Code",
+        "heroDescription": "Join our exciting world of coding and learn the skills needed to build innovative software.",
+        "searchPlaceholder": "Search everything in the academy...",
+        "courses": "Courses",
+        "news": "News",
+        "noCourseFound": "No courses found",
+        "noNewsFound": "No news found",
+        "showMore": "Show more",
+        "showLess": "Close",
+        "stats": {
+            "students": "Students",
+            "studentsSubtitle": "smart",
+            "news": "News",
+            "newsSubtitle": "new",
+            "teachers": "Teachers",
+            "teachersSubtitle": "professional",
+            "courses": "Courses",
+            "coursesSubtitle": "awesome"
+        },
+        "sections": {
+            "coursesTitle": "Take one step further with every course",
+            "coursesHeading": "Learn everything in our courses",
+            "coursesMore": "See more",
+            "teachersTitle": "Meet success with every teacher",
+            "teachersHeading": "Get to know the best teachers in the world",
+            "servicesTitle": "Professional services, unmatched quality",
+            "servicesHeading": "Our services are a path to your success",
+            "servicesBanner": "An extraordinary experience with our services,\nfrom start to finish!",
+            "newsTitle": "Stay ahead with every news update",
+            "newsHeading": "Hot news opening the door to new ideas"
+        }
+    },
+    "header": {
+        "home": "Home",
+        "courses": "Courses",
+        "news": "News & Articles",
+        "teachers": "Teachers",
+        "contact": "Contact Us",
+        "login": "Login / Register",
+        "dashboard": "Dashboard",
+        "notifications": "Notifications",
+        "logout": "Logout",
+        "logoutConfirm": "Are you sure?",
+        "logoutMessage": "Logging out will end your session.",
+        "cancel": "Cancel",
+        "confirmLogout": "Logout",
+        "accountMenu": "Main Menu",
+        "accountTitle": "Account"
+    },
+    "footer": {
+        "linksTitle": "Links",
+        "coursesLink": "Courses",
+        "topTeachersLink": "Top Teachers",
+        "hotNewsLink": "Hot News",
+        "contactTitle": "Contact Us",
+        "ctaTitle": "Take action now and join us",
+        "send": "Send",
+        "messagePlaceholder": "Your message"
+    },
+    "theme": {
+        "lightMode": "Light mode",
+        "darkMode": "Dark mode"
+    }
+}

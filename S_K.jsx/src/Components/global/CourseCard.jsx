@@ -7,7 +7,6 @@ const CourseCard = ({ course }) => {
     const date = new Date(dateString);
     return date.toLocaleDateString("fa-IR");
   };
-  console.log(123, course);
 
 const [imageUrl, setImageUrl] = useState(
   course.imageAddress || "/programming.jpg"
