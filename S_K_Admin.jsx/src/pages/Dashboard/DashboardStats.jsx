@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment } from "react";
+import { Fragment, useContext } from "react";
 
 // ** Reactstrap Imports
 import {
@@ -23,14 +23,20 @@ import {
     TrendingUp
 } from "react-feather";
 import StatsHorizontal from "../Global/StatsHorizontal";
-
+import CardUserRoles from "./CardUserRoles";
+import { ThemeColors } from '@src/utility/context/ThemeColors'
+import { useSkin } from '@hooks/useSkin'
 
 // ====================================================
 // ** Dashboard Overview Stats
 // ====================================================
 
 const DashboardStats = ({ data }) => {
+    console.log(3333, data);
 
+    const { colors } = useContext(ThemeColors)
+    const { skin } = useSkin()
+    const trackBgColor = skin === 'dark' ? '#3b4253' : '#ebe9f1'
     const {
         allUser = 0,
         inCompeletUserCount = 0,
@@ -49,7 +55,7 @@ const DashboardStats = ({ data }) => {
         if (!num || isNaN(num)) return "0";
 
         const units = [
-            { value: 1e12, symbol: "همت" }, // هزار میلیارد تومان
+            { value: 1e12, symbol: "همت" },
             { value: 1e9, symbol: "میلیارد" },
             { value: 1e6, symbol: "میلیون" },
             { value: 1e3, symbol: "هزار" }
@@ -68,13 +74,13 @@ const DashboardStats = ({ data }) => {
 
     return (
         <Fragment>
-               <Card className='card-congratulations-medal'>
+            <Card className='card-congratulations-medal'>
                 <CardBody>
                     <h5>Congratulations 🎉 !</h5>
                     <CardText className='font-small-3'>مجموع فروش مجموعه</CardText>
                     <h3 className='mb-75 mt-2 pt-50'>
                         <a href='/' onClick={e => e.preventDefault()}>
-                             <h3 className="fw-bolder mb-75">
+                            <h3 className="fw-bolder mb-75">
                                 {formatCurrency(allPaymentCost)}
                             </h3>
                         </a>
@@ -159,45 +165,56 @@ const DashboardStats = ({ data }) => {
                     />
                 </Col>
             </Row>
+           <Row className="match-height">
+  <Col lg="6" md="6" className="d-flex">
+    <Card className="w-100 h-100">
+      <CardHeader>
+        <CardTitle tag="h4">وضعیت کلی سیستم</CardTitle>
+      </CardHeader>
 
-            {/* ===== کارت درصدها با Progress Bar ===== */}
-            <Card>
-                <CardHeader>
-                    <CardTitle tag="h4">وضعیت کلی سیستم</CardTitle>
-                </CardHeader>
-                <CardBody>
-                    <PercentRow
-                        label="کاربران فعال"
-                        value={activeUserPercent}
-                        color="success"
-                    />
-                    <PercentRow
-                        label="کاربران غیرفعال / تعاملی"
-                        value={interActiveUserPercent}
-                        color="info"
-                    />
-                    <PercentRow
-                        label="رزروهای تایید شده"
-                        value={reserveAcceptPercent}
-                        color="primary"
-                    />
-                    <PercentRow
-                        label="رزروهای تایید نشده"
-                        value={reserveNotAcceptPercent}
-                        color="danger"
-                    />
-                </CardBody>
-            </Card>
+      <CardBody>
+        <PercentRow
+          label="کاربران فعال"
+          value={activeUserPercent}
+          color="success"
+        />
 
+        <PercentRow
+          label="کاربران غیرفعال"
+          value={interActiveUserPercent}
+          color="info"
+        />
 
-         
+        <PercentRow
+          label="رزروهای تایید شده"
+          value={reserveAcceptPercent}
+          color="primary"
+        />
+
+        <PercentRow
+          label="رزروهای تایید نشده"
+          value={reserveNotAcceptPercent}
+          color="danger"
+        />
+      </CardBody>
+    </Card>
+  </Col>
+
+  <Col lg="6" md="6" className="d-flex">
+    <div className="w-100 h-100">
+      <CardUserRoles
+        colors={colors}
+        trackBgColor={trackBgColor}
+      />
+    </div>
+  </Col>
+</Row>
+
         </Fragment>
     );
 };
 
-// ====================================================
-// ** یک ردیف نمایش درصد (کامپوننت کمکی داخلی)
-// ====================================================
+
 const PercentRow = ({ label, value, color }) => (
     <div className="mb-2">
         <div className="d-flex justify-content-between mb-25">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate, NavLink, Outlet } from "react-router-dom";
 import { User, Menu, X, Phone, Mail, LocateIcon, ChevronDown, LogOut, User2Icon, Home, GraduationCap, Newspaper, Moon, Search, MessageCircle, Languages, Bot, Mic, MicOff } from "lucide-react";
 import { useDarkMode } from "../../../Hooks/useDarkMode";
@@ -69,32 +69,33 @@ const MainLayout = () => {
     isError,
   } = useGetMyNoSeenAlerts();
   console.log("noSeenAlerts", noSeenAlerts);
+  const sortedAlerts = useMemo(() => {
+    if (!noSeenAlerts?.length) return [];
+    return [...noSeenAlerts].sort(
+      (a, b) => new Date(b.insertDate) - new Date(a.insertDate)
+    );
+  }, [noSeenAlerts]);
 
   const lastAlertId = useRef(null);
 
   useEffect(() => {
+    if (!sortedAlerts.length) return;
 
-    if (!noSeenAlerts?.length) return;
+    const newestAlert = sortedAlerts[0]; // بعد از مرتب‌سازی، همیشه جدیدترین همینه
 
-    const newestAlert = noSeenAlerts[noSeenAlerts.length - 1];
-    console.log("lastAlertId:", lastAlertId.current);
-    console.log("newestAlert:", newestAlert);
     if (
       lastAlertId.current &&
       newestAlert.id !== lastAlertId.current &&
       notificationSound
     ) {
-      console.log(999999999);
-
       const audio = new Audio("/alert2.wav");
-
       audio.play().catch((err) => {
         console.log("audio error:", err);
       });
     }
 
     lastAlertId.current = newestAlert.id;
-  }, [noSeenAlerts, notificationSound]);
+  }, [sortedAlerts, notificationSound]);
   return (
     <div className="relative bg-[#F5F5F5] dark:bg-gray-900 transition-colors duration-300 min-h-screen flex flex-col">
       <header className="flex  w-full  flex-row-reverse container m-auto gap-3 px-3 md:px-0 md:gap-0 justify-between items-center py-5 bg-[#F5F5F5] dark:bg-gray-900 transition-colors duration-300">
@@ -253,12 +254,12 @@ const MainLayout = () => {
                       </div>
                     )}
                   </div>
-                  
+
 
                 </div>
               )}
               <button
-                    className="
+                className="
                       fixed z-9999 right-5 bottom-4
                         flex items-center justify-center
     w-14 h-14
@@ -270,10 +271,10 @@ const MainLayout = () => {
     duration-300
     hover:scale-110
   "
-                    onClick={() => setShowVoiceInput(true)}
-                  >
-                    <span
-                      className="
+                onClick={() => setShowVoiceInput(true)}
+              >
+                <span
+                  className="
       absolute
       inset-0
       rounded-full
@@ -281,10 +282,10 @@ const MainLayout = () => {
       opacity-40
       animate-ping
     "
-                    />
+                />
 
-                    <Bot size={28} className="relative z-10" />
-                  </button>
+                <Bot size={28} className="relative z-10" />
+              </button>
             </div>
           </>
         )}
@@ -316,9 +317,9 @@ const MainLayout = () => {
                   </button>
 
                 </div>
-             <button
-  onClick={() => setShowVoiceInput(true)}
-  className="
+                <button
+                  onClick={() => setShowVoiceInput(true)}
+                  className="
     absolute left-1/2 -translate-x-1/2 -top-8
     w-16 h-16 rounded-full
          bg-cyan-400
@@ -332,9 +333,9 @@ const MainLayout = () => {
     before:animate-ping
     before:opacity-50
   "
->
-  <Bot className="w-15 h-15 relative z-10" size={26} />
-</button>
+                >
+                  <Bot className="w-15 h-15 relative z-10" size={26} />
+                </button>
 
               </div>
             </div>

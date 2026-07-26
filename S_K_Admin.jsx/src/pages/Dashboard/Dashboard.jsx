@@ -25,9 +25,7 @@ export const Dashboard = () => {
         <DashboardStats data={data} />
       </div>
       <DashboardTechnologiesData />
-      <Col lg="4" md="6">
-        <CardUserRoles colors={colors} trackBgColor={trackBgColor} />
-      </Col>   
+       
     </>
 
   )

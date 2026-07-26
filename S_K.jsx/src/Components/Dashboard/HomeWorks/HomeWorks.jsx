@@ -310,7 +310,7 @@ export const HomeWorks = () => {
                     onClick={closeModal}
                 >
                     <div
-                        className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto"
+                        className="bg-white rounded-2xl shadow-xl w-full max-w-1/2 p-6 relative max-h-[90vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
@@ -320,14 +320,13 @@ export const HomeWorks = () => {
                             <X size={20} />
                         </button>
 
-                        <h2 className="text-lg font-bold text-gray-800 mb-1">
+                        <h2 dir="rtl" className="text-lg font-bold text-gray-800 mb-1">
                             ارسال تکلیف
                         </h2>
-                        <p className="text-sm text-gray-500 mb-5">
+                        <p dir="rtl" className="text-sm text-gray-500 mb-5">
                             {selectedHomework?.hwTitle}
                         </p>
 
-                        {/* --- مرحله ۱: در حال تایید تکلیف --- */}
                         {step === 1 && (
                             <div className="flex flex-col items-center justify-center py-8">
                                 {stepOneLoading && (
@@ -356,7 +355,7 @@ export const HomeWorks = () => {
                         {/* --- مرحله ۲: آپلود فایل یا نوشتن کد --- */}
                         {step === 2 && (
                             <div>
-                                <div className="flex items-center gap-2 bg-green-50 text-green-700 text-sm px-3 py-2 rounded-xl mb-4">
+                                <div dir="rtl" className="flex items-center gap-2 bg-green-50 text-green-700 text-sm px-3 py-2 rounded-xl mb-4">
                                     <CheckCircle size={16} />
                                     تکلیف شما تایید شد، نسبت به ارسال آن اقدام کنید
                                 </div>

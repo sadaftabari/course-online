@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Bookmark,
+  Calendar,
   Eye,
   GraduationCap,
   Home,
@@ -11,6 +12,7 @@ import {
   Newspaper,
   Settings,
   User,
+  User2,
   X,
 } from "lucide-react";
 import { GrDashboard } from "react-icons/gr";
@@ -92,8 +94,13 @@ export default function LayoutDashboard() {
     },
     {
       title: "  اکانت های من ",
-      icon: <MessageCircle size={18} />,
+      icon: <User2 size={18} />,
       path: "/dashboard/MyAccounts",
+    },
+     {
+      title: "   تقویم من ",
+      icon: <Calendar size={18} />,
+      path: "/dashboard/MyScheduleCalendar",
     },
   ];
 

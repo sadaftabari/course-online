@@ -58,10 +58,10 @@ const UserHeader = ({ user }) => {
               <img
                 src={
                   user.currentPictureAddress ||
-                  "/images/portrait/small/avatar-s-11.jpg"
+                  "/icons/user.jfif"
                 }
                 alt={user.fName}
-                className="rounded-circle border border-4 border-white shadow"
+                className="rounded-circle border mt-2  border-4 border-white shadow"
                 style={{
                   width: 120,
                   height: 120,

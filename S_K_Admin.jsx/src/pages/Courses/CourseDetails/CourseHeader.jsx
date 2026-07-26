@@ -92,9 +92,13 @@ const hasGodRole = roles.split(",").includes("god");
     formData.append("GoogleSchema", values.GoogleSchema);
     formData.append("GoogleTitle", values.GoogleTitle);
     formData.append("ShortLink", values.ShortLink);
-    formData.append("Image", values.inputFile);
-    formData.append("ImageAddress", "");
-    formData.append("TumbImageAddress", "");
+
+    // تصمیم اینکه عکس جدید فرستاده بشه یا آدرس فعلی حفظ بشه، الان تو EditCourseModal گرفته میشه
+    if (values.inputFile instanceof File) {
+      formData.append("Image", values.inputFile);
+    } else {
+      formData.append("ImageAddress", values.ImageAddress || "");
+    }
 
     updateCourse(formData);
     handleModal()
@@ -218,7 +222,6 @@ const hasGodRole = roles.split(",").includes("god");
           </div>
         </div>
 
-        {/* MODALS */}
         <EditCourseModal
           open={modal}
           handleModal={handleModal}

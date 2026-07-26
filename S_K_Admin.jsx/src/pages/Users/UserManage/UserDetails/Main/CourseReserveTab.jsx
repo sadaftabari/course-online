@@ -78,7 +78,7 @@ export default function CourseReserveTab({ courses = [] ,handleAcceptModal }) {
                                     size="sm"
                                     className="d-flex align-items-center gap-1"
                                     onClick={() =>
-                                        navigate(`/courses/${item.courseId}`)
+                                        navigate(`/courseDetails/${item.courseId}`)
                                     }
                                 >
                                     <Eye size={15} />

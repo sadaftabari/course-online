@@ -1,11 +1,9 @@
 // ** React Imports
-import { Fragment, useState, useEffect, useMemo, useRef, forwardRef } from 'react'
+import { Fragment, useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 // ** Third Party Components
-import ReactPaginate from 'react-paginate'
-import DataTable from 'react-data-table-component'
-import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Eye, Check, CheckCircle, Clock, Plus } from 'react-feather'
+import { Share, Printer, FileText, File, Grid, Copy, Eye, CheckCircle, Clock, Plus, User } from 'react-feather'
 import toast from 'react-hot-toast'
 
 // ** Reactstrap Imports
@@ -13,11 +11,14 @@ import {
     Row,
     Col,
     Card,
+    CardBody,
     Input,
     Label,
     Button,
     CardTitle,
     CardHeader,
+    Badge,
+    Spinner,
     DropdownMenu,
     DropdownItem,
     DropdownToggle,
@@ -27,40 +28,27 @@ import {
 import { useAcceptTicket } from '../../utility/hooks/useAcceptTicket'
 import { useGetAllTickets } from '../../utility/hooks/useGetAllTickets'
 import CreateTicketModal from './CreateTicketModal'
+import { useUserManagement } from '../../utility/hooks/useUserManagement'
 
-// ====================================================
-// ** وضعیت تیکت بر اساس isDone بودنش
-// ====================================================
-const statusObj = {
-    done: { title: 'پاسخ داده شده', color: 'light-success' },
-    pending: { title: 'در انتظار پاسخ', color: 'light-warning' }
-}
-
-// ** Bootstrap Checkbox Component
-const BootstrapCheckbox = forwardRef((props, ref) => (
-    <div className='form-check'>
-        <Input type='checkbox' ref={ref} {...props} />
-    </div>
-))
+const FETCH_ALL_USER_PAGE_NUMBER = 1
+const FETCH_ALL_TICKET_PAGE_NUMBER = 0
+const FETCH_ALL_ROWS = 1000000000
 
 const TicketTable = () => {
 
-    const [pageNumber, setPageNumber] = useState(0)
-    const [rowsOfPage, setRowsOfPage] = useState(10)
     const [searchValue, setSearchValue] = useState('')
     const [query, setQuery] = useState('')
-    const [openModal, setOpenModal] = useState(false);
+    const [openModal, setOpenModal] = useState(false)
     const debounceRef = useRef(null)
 
     const navigate = useNavigate()
-    const userdata = JSON.parse(localStorage.getItem("userdata"));
+    const userdata = JSON.parse(localStorage.getItem("userdata"))
 
     useEffect(() => {
         if (debounceRef.current) clearTimeout(debounceRef.current)
 
         debounceRef.current = setTimeout(() => {
             setQuery(searchValue)
-            setPageNumber(0)
         }, 500)
 
         return () => clearTimeout(debounceRef.current)
@@ -73,13 +61,35 @@ const TicketTable = () => {
         isError,
         error
     } = useGetAllTickets({
-        pageNumber,
-        perPage: rowsOfPage,
+        pageNumber: FETCH_ALL_TICKET_PAGE_NUMBER,
+        perPage: FETCH_ALL_ROWS,
         query
     })
-    console.log("apiData", apiData);
 
-    // ** تایید تیکت
+    const {
+        data: usersData,
+        isLoading: isUsersLoading
+    } = useUserManagement({
+        pageNumber: FETCH_ALL_USER_PAGE_NUMBER,
+        perPage: FETCH_ALL_ROWS,
+        query: ''
+    })
+
+    const userMap = useMemo(() => {
+        const map = {}
+        const list = usersData?.listUser || []
+        list.forEach(u => {
+            const fullName = `${u.fName || ''} ${u.lName || ''}`.trim()
+            map[u.id] = fullName || u.userName || `کاربر #${u.id}`
+        })
+        return map
+    }, [usersData])
+
+    const getUserName = (id) => {
+        if (!id && id !== 0) return null
+        return userMap[id] || `کاربر #${id}`
+    }
+
     const { mutate: acceptTicketMutation, isPending } = useAcceptTicket()
 
     const handleAcceptTicket = (id) => {
@@ -93,7 +103,6 @@ const TicketTable = () => {
         })
     }
 
-    // ** فرمت کردن تاریخ به شکل خوانا
     const formatDate = (isoDate) => {
         if (!isoDate) return '-'
         return new Date(isoDate).toLocaleDateString('fa-IR', {
@@ -104,118 +113,6 @@ const TicketTable = () => {
             minute: '2-digit'
         })
     }
-
-    const columns = [
-     {
-  name: "دانش آموز",
-  sortable: true,
-  selector: row => row.userId,
-  cell: row => (
-    <span
-      className="text-primary cursor-pointer"
-      onClick={() => navigate(`/UserDetails/${row.userId}`)}
-    >
-      {row.userId}
-    </span>
-  )
-},
-        {
-            name: 'موضوع',
-            selector: row => row.problem,
-            sortable: true
-        },
-        {
-            name: 'توضیحات',
-            selector: row => row.describe,
-            sortable: false,
-            cell: row => (
-                <span className='text-truncate d-inline-block' style={{ maxWidth: '250px' }}>
-                    {row.describe}
-                </span>
-            )
-        },
-        {
-            name: 'تاریخ ثبت',
-            selector: row => row.insetDate,
-            sortable: true,
-            cell: row => formatDate(row.insetDate)
-        },
-        {
-            name: 'آخرین بروزرسانی',
-            selector: row => row.updateDate,
-            sortable: true,
-            cell: row => formatDate(row.updateDate)
-        },
-        {
-            name: 'پشتیبان',
-            selector: row => row.supporterId,
-            sortable: true,
-            cell: row => row.supporterId ?? 'تخصیص نیافته'
-        },
-        {
-            name: 'وضعیت',
-            cell: row => (
-                row.supporterId ? (
-                    <span className="badge bg-light-success d-flex align-items-center gap-1">
-                        <CheckCircle size={12} />
-                        تایید شده
-                    </span>
-                ) : (
-                    <span className="badge bg-light-warning d-flex align-items-center gap-1">
-                        <Clock size={12} />
-                        در انتظار تایید
-                    </span>
-                )
-            )
-        },
-        {
-            name: 'عملیات',
-            allowOverflow: true,
-            cell: (row) => {
-                // ** آیا پشتیبان همین تیکت، خود ادمین لاگین‌شده هست؟
-                const isMyTicket = !!userdata?.id && row.supporterId === userdata.id
-
-                return (
-                    <div className='d-flex align-items-center gap-1'>
-                        {row.supporterId && isMyTicket && (
-                            <Button
-                                color='link'
-                                className='p-0'
-                                title={isMyTicket ? 'تیکت شما - مشاهده گفتگو' : 'مشاهده گفتگو'}
-                                onClick={() => navigate(`/Adminticketchat/${row.id}`)}
-                            >
-                                <Eye
-                                    size={16}
-                                    className={isMyTicket ? 'text-success' : 'text-secondary'}
-                                    style={isMyTicket ? { filter: 'drop-shadow(0 0 1px rgba(40,167,69,0.6))' } : undefined}
-                                />
-                            </Button>
-                        )}
-
-                        {/* ✅ Accept ticket button - فقط برای تیکت‌های تایید نشده نمایش داده می‌شه */}
-                        {!row.supporterId ? (
-                            <Button
-                                color='success'
-                                size='sm'
-                                disabled={isPending}
-                                onClick={() => handleAcceptTicket(row.id)}
-                            >
-                                تایید تیکت
-                            </Button>
-                        ) : isMyTicket ? (
-                            <span className="badge bg-light-success">
-                                تیکت شما
-                            </span>
-                        ) : (
-                            <span className="text-success">
-                                تایید شده توسط ID: {row.supporterId}
-                            </span>
-                        )}
-                    </div>
-                )
-            }
-        }
-    ]
 
     const tableData = useMemo(() => (
         apiData?.map(ticket => ({
@@ -232,48 +129,16 @@ const TicketTable = () => {
         })) || []
     ), [apiData])
 
-    const totalCount = apiData?.totalCount ?? tableData.length
-
     const handleFilter = e => {
         setSearchValue(e.target.value)
     }
-
-    // ** Function to handle Pagination (سرور-ساید: pageNumber از 0-based ری‌اکت‌پجینیت به 1-based API)
-    const handlePagination = page => {
-        setPageNumber(page.selected + 1)
-    }
-
-    const pageCount = Math.ceil((totalCount || 0) / rowsOfPage) || 1
-
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=''
-            nextLabel=''
-            forcePage={pageNumber - 1}
-            onPageChange={handlePagination}
-            pageCount={pageCount}
-            breakLabel='...'
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName='active'
-            pageClassName='page-item'
-            breakClassName='page-item'
-            nextLinkClassName='page-link'
-            pageLinkClassName='page-link'
-            breakLinkClassName='page-link'
-            previousLinkClassName='page-link'
-            nextClassName='page-item next-item'
-            previousClassName='page-item prev-item'
-            containerClassName='pagination react-paginate separated-pagination pagination-sm justify-content-end pe-1 mt-1'
-        />
-    )
 
     function convertArrayOfObjectsToCSV(array) {
         let result
 
         const columnDelimiter = ','
         const lineDelimiter = '\n'
-        const keys = tableData.length ? Object.keys(tableData[0]) : []
+        const keys = array.length ? Object.keys(array[0]) : []
         result = ''
         result += keys.join(columnDelimiter)
         result += lineDelimiter
@@ -307,6 +172,34 @@ const TicketTable = () => {
         link.click()
     }
 
+    // ** تعیین رنگ و وضعیت کارت بر اساس تایید تیکت
+    const getCardStatus = (row) => {
+        const isMyTicket = !!userdata?.id && row.supporterId === userdata.id
+
+        if (isMyTicket) {
+            return {
+                borderClass: 'border-primary',
+                badgeClass: 'bg-light-primary',
+                icon: <CheckCircle size={12} />,
+                label: 'تایید شده توسط شما'
+            }
+        }
+        if (row.supporterId) {
+            return {
+                borderClass: 'border-success',
+                badgeClass: 'bg-light-success',
+                icon: <CheckCircle size={12} />,
+                label: 'تایید شده'
+            }
+        }
+        return {
+            borderClass: 'border-warning',
+            badgeClass: 'bg-light-warning',
+            icon: <Clock size={12} />,
+            label: 'در انتظار تایید'
+        }
+    }
+
     if (isError) {
         return (
             <Card>
@@ -320,47 +213,23 @@ const TicketTable = () => {
         )
     }
 
+    const loading = isLoading || isFetching || isUsersLoading
+
     return (
         <Fragment>
             <Card>
                 <CardHeader className='flex-md-row flex-column align-md-items-center align-items-start border-bottom'>
                     <CardTitle tag='h4'>لیست تیکت‌ها</CardTitle>
                     <div className='d-flex mt-md-0 mt-1'>
-                        <UncontrolledButtonDropdown>
-                            <DropdownToggle color='secondary' caret outline>
-                                <Share size={15} />
-                                <span className='align-middle ms-50'>Export</span>
-                            </DropdownToggle>
-                            <DropdownMenu>
-                                <DropdownItem className='w-100'>
-                                    <Printer size={15} />
-                                    <span className='align-middle ms-50'>Print</span>
-                                </DropdownItem>
-                                <DropdownItem className='w-100' onClick={() => downloadCSV(tableData)}>
-                                    <FileText size={15} />
-                                    <span className='align-middle ms-50'>CSV</span>
-                                </DropdownItem>
-                                <DropdownItem className='w-100'>
-                                    <Grid size={15} />
-                                    <span className='align-middle ms-50'>Excel</span>
-                                </DropdownItem>
-                                <DropdownItem className='w-100'>
-                                    <File size={15} />
-                                    <span className='align-middle ms-50'>PDF</span>
-                                </DropdownItem>
-                                <DropdownItem className='w-100'>
-                                    <Copy size={15} />
-                                    <span className='align-middle ms-50'>Copy</span>
-                                </DropdownItem>
-                            </DropdownMenu>
-                        </UncontrolledButtonDropdown>
+                    
 
-                        <Button onClick={() => setOpenModal(true)} className='ms-2' color='primary' >
+                        <Button onClick={() => setOpenModal(true)} className='ms-2' color='primary'>
                             <Plus size={15} />
                             <span className='align-middle ms-50'>افزودن تیکت </span>
                         </Button>
                     </div>
                 </CardHeader>
+
                 <Row className='justify-content-end mx-0'>
                     <Col className='d-flex align-items-center justify-content-end mt-1' md='6' sm='12'>
                         <Label className='me-1' for='search-input'>
@@ -376,33 +245,109 @@ const TicketTable = () => {
                         />
                     </Col>
                 </Row>
-                <div className='react-dataTable react-dataTable-selectable-rows'>
-                    <DataTable
-                        noHeader
-                        pagination
-                        paginationServer
-                        selectableRows
-                        columns={columns}
-                        paginationTotalRows={totalCount}
-                        paginationPerPage={rowsOfPage}
-                        progressPending={isLoading || isFetching}
-                        className='react-dataTable'
-                        sortIcon={<ChevronDown size={10} />}
-                        paginationComponent={CustomPagination}
-                        paginationDefaultPage={pageNumber - 1}
-                        selectableRowsComponent={BootstrapCheckbox}
-                        data={tableData} />
+
+                {/* ** راهنمای رنگ‌ها */}
+                <div className='d-flex flex-wrap gap-3 px-2 pb-2'>
+                    <div className='d-flex align-items-center gap-1'>
+                        <span className='d-inline-block' style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: '#ff9f43' }} />
+                        <small>در انتظار تایید</small>
+                    </div>
+                    <div className='d-flex align-items-center gap-1'>
+                        <span className='d-inline-block' style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: '#28c76f' }} />
+                        <small>تایید شده</small>
+                    </div>
+                    <div className='d-flex align-items-center gap-1'>
+                        <span className='d-inline-block' style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: '#00cfe8' }} />
+                        <small>تایید شده توسط شما</small>
+                    </div>
                 </div>
+
+                <CardBody>
+                    {loading ? (
+                        <div className='d-flex justify-content-center align-items-center py-5'>
+                            <Spinner color='primary' />
+                        </div>
+                    ) : tableData.length === 0 ? (
+                        <div className='text-center py-5 text-muted'>هیچ تیکتی یافت نشد</div>
+                    ) : (
+                        <Row>
+                            {tableData.map(row => {
+                                const status = getCardStatus(row)
+                                const isMyTicket = !!userdata?.id && row.supporterId === userdata.id
+                                const studentName = getUserName(row.userId)
+                                const supporterName = row.supporterId ? getUserName(row.supporterId) : null
+
+                                return (
+                                    <Col key={row.id} xl='4' lg='6' md='6' sm='12' className='mb-1'>
+                                        <Card
+                                            className={`h-100 border-start border-4 ${status.borderClass} shadow-sm`}
+                                        >
+                                            <CardBody>
+                                                <div className='d-flex justify-content-between align-items-start mb-1'>
+                                                    <span
+                                                        className='text-primary cursor-pointer d-flex align-items-center gap-1 fw-bold'
+                                                        onClick={() => navigate(`/UserDetails/${row.userId}`)}
+                                                    >
+                                                        <User size={14} />
+                                                        {studentName}
+                                                    </span>
+                                                    <Badge className={`d-flex align-items-center gap-1 ${status.badgeClass}`}>
+                                                        {status.icon}
+                                                        {status.label}
+                                                    </Badge>
+                                                </div>
+
+                                                <h6 className='mb-50'>{row.problem}</h6>
+                                                <p className='text-truncate mb-1' style={{ maxWidth: '100%' }} title={row.describe}>
+                                                    {row.describe}
+                                                </p>
+
+                                                <div className='d-flex flex-column gap-25 mb-1'>
+                                                    <small className='text-muted'>تاریخ ثبت: {formatDate(row.insetDate)}</small>
+                                                    <small className='text-muted'>آخرین بروزرسانی: {formatDate(row.updateDate)}</small>
+                                                    {supporterName && (
+                                                        <small className='text-muted'>پشتیبان: {supporterName}</small>
+                                                    )}
+                                                </div>
+
+                                                <div className='d-flex align-items-center justify-content-end gap-1'>
+                                                    {row.supporterId && isMyTicket && (
+                                                        <Button
+                                                            color='link'
+                                                            className='p-0'
+                                                            title='مشاهده گفتگو'
+                                                            onClick={() => navigate(`/Adminticketchat/${row.id}`)}
+                                                        >
+                                                            <Eye size={16} className='text-success' />
+                                                        </Button>
+                                                    )}
+
+                                                    {!row.supporterId && (
+                                                        <Button
+                                                            color='success'
+                                                            size='sm'
+                                                            disabled={isPending}
+                                                            onClick={() => handleAcceptTicket(row.id)}
+                                                        >
+                                                            تایید تیکت
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </CardBody>
+                                        </Card>
+                                    </Col>
+                                )
+                            })}
+                        </Row>
+                    )}
+                </CardBody>
             </Card>
+
             <CreateTicketModal
                 isOpen={openModal}
                 onClose={() => setOpenModal(false)}
                 onSuccess={(ticket) => {
-                    console.log(ticket);
-
-                    // در صورت نیاز:
-                    // navigate(`/panel/tickets/${ticket.id}`);
-                    // یا queryClient.invalidateQueries(...)
+                    console.log(ticket)
                 }}
             />
         </Fragment>

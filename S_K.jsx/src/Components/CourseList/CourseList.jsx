@@ -43,7 +43,7 @@ export const CourseList = () => {
   const [sorting, setSorting] = useState({});
 
   const sorts = [
-    { title: "جدیدترین", sortingCol: "date", sortType: "DESC" },
+    { title: "جدیدترین", sortingCol: "insertdate", sortType: "DESC" },
     { title: "محبوب ترین", sortingCol: "Rate", sortType: "asc" },
     { title: "گران ترین", sortingCol: "cost", sortType: "DESC" },
     { title: "ارزان ترین", sortingCol: "cost", sortType: "asc" },
@@ -298,10 +298,7 @@ export const CourseList = () => {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <LayoutGrid color="white" className="bg-[#9B0EE1] w-8 h-8 p-0.5 rounded-lg" />
-                <Menu color="purple" className="w-8 h-8 p-0.5 rounded-lg shadow-[0px_0px_20px_0px_#48076814]" />
-              </div>
+            
             </div>
 
             <div className="flex-1 gap-6 grid grid-cols-1 md:grid-cols-3 px-4 md:px-0">

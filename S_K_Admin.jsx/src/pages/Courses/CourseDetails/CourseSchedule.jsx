@@ -143,9 +143,9 @@ const navigate = useNavigate();
       </div>
     </div>
     <div className="d-flex align-items-center gap-2">
-      <Badge color={s.AP ? "success" : "danger"}>
+      {/* <Badge color={s.AP ? "success" : "danger"}>
         {s.AP ? "برگزار شده" : "لغو شده"}
-      </Badge>
+      </Badge> */}
       <Button
         size="sm"
         color="info"

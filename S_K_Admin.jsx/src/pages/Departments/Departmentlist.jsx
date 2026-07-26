@@ -407,10 +407,7 @@ export const DepartmentList = ({ data}) => {
                         color="flat-primary"
                         className="btn-icon"
                         title="نمایش لوکیشن ساختمان"
-                        disabled={
-                            !row.building ||
-                            !isValidCoordinate(row.building.latitude, row.building.longitude)
-                        }
+                     
                         onClick={() => handleLocationModal(row)}
                     >
                         <MapPin size={15} />

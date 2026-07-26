@@ -2,6 +2,7 @@ import React from "react";
 const PURPLE = "#9B0EE1";
 const TEAL = "#3C8B85";
 const LAVENDER = "#C9A6F5";
+const WHITE = "#FFFFFF";
 
 const HISTORY = [
   {
@@ -53,7 +54,6 @@ export const AboutUs = () => {
     <div
       dir="rtl"
       className="min-h-screen w-full"
-     
     >
 
       <div className="flex">
@@ -84,7 +84,7 @@ export const AboutUs = () => {
               می‌سازیم
             </h1>
 
-            <p className="mt-5 text-base md:text-lg leading-loose max-w-2xl" style={{ color: "#B8B4CC" }}>
+            <p className="mt-5 text-base md:text-lg leading-loose max-w-2xl" >
               آکادمی دکتر کد از سال ۱۳۹۸ در ساری، به‌صورت آنلاین و حضوری،
               برنامه‌نویسی رو از صفر تا استخدام آموزش می‌ده. تا امروز بیش از
               ۸۵۰۰ نفر مسیرشون رو با ما شروع کردن.
@@ -97,7 +97,7 @@ export const AboutUs = () => {
               <p style={{ fontFamily: "'JetBrains Mono', monospace", color: TEAL, fontSize: "0.85rem" }}>
                 &gt; student.learn(<span style={{ color: PURPLE }}>"javascript"</span>)
               </p>
-              <p style={{ fontFamily: "'JetBrains Mono', monospace", color: "#8A85A6", fontSize: "0.85rem" }}>
+              <p style={{ fontFamily: "'JetBrains Mono', monospace", color: WHITE, fontSize: "0.85rem" }}>
                 ✓ سطح: مبتدی → حرفه‌ای
                 <span className="inline-block w-2 h-4 align-middle mr-1 animate-pulse" style={{ backgroundColor: TEAL }} />
               </p>
@@ -128,10 +128,10 @@ export const AboutUs = () => {
                     >
                       {item.tag}
                     </span>
-                    <h3 className="mt-2 font-bold text-lg" style={{ color: "#E8ECF4" }}>
+                    <h3 className="mt-2 font-bold text-lg">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed max-w-xl" style={{ color: "#8A85A6" }}>
+                    <p className="mt-1 text-sm leading-relaxed max-w-xl" style={{ color: WHITE }}>
                       {item.desc}
                     </p>
                   </div>
@@ -154,7 +154,7 @@ export const AboutUs = () => {
                   <div className="text-2xl md:text-3xl font-extrabold" style={{ color: s.accent }}>
                     {s.value}
                   </div>
-                  <div className="mt-1 text-xs" style={{ color: "#8A85A6" }}>
+                  <div className="mt-1 text-xs" style={{ color: WHITE }}>
                     {s.label}
                   </div>
                 </div>
@@ -191,7 +191,7 @@ export const AboutUs = () => {
 
        
 
-          <p className="text-center text-xs mt-6 mb-16" style={{ color: "#4A5468" }}>
+          <p className="text-center text-xs mt-6 mb-16" style={{ color: WHITE }}>
             © آکادمی دکتر کد — ساری، مازندران
           </p>
         </main>
@@ -213,7 +213,7 @@ const SectionHeader = ({ label, title }) => (
     >
       {label}
     </div>
-    <h2 className="text-xl md:text-2xl font-extrabold" style={{ color: "#E8ECF4" }}>
+    <h2 className="text-xl md:text-2xl font-extrabold" >
       {title}
     </h2>
   </div>
@@ -229,7 +229,7 @@ const FileCard = ({ filename, accent, items }) => (
     </div>
     <ul className="p-5 flex flex-col gap-3">
       {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2 text-sm" style={{ color: "#B8B4CC" }}>
+        <li key={i} className="flex items-start gap-2 text-sm" style={{ color: WHITE }}>
           <span className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: accent }} />
           {item}
         </li>

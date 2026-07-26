@@ -199,7 +199,7 @@ useEffect(() => {
             width: "90px",
             cell: (row) => (
                 <img
-                    src={row.pictureAddress || "/images/avatar-placeholder.png"}
+                    src={row.pictureAddress || "/icons/user.jfif"}
                     alt={`${row.fName || ""} ${row.lName || ""}`}
                     width={40}
                     height={40}
@@ -460,38 +460,7 @@ useEffect(() => {
             <Card>
                 <CardHeader className="flex-md-row flex-column align-md-items-center align-items-start border-bottom">
                     <CardTitle tag="h4">لیست اعضا </CardTitle>
-                    <div className="d-flex mt-md-0 mt-1">
-                        <UncontrolledButtonDropdown>
-                            <DropdownToggle color="secondary" caret outline>
-                                <Share size={15} />
-                                <span className="align-middle ms-50">Export</span>
-                            </DropdownToggle>
-                            <DropdownMenu>
-                                <DropdownItem className="w-100">
-                                    <Printer size={15} />
-                                    <span className="align-middle ms-50">Print</span>
-                                </DropdownItem>
-                                <DropdownItem className="w-100" onClick={() => downloadCSV(tableData)}>
-                                    <FileText size={15} />
-                                    <span className="align-middle ms-50">CSV</span>
-                                </DropdownItem>
-                                <DropdownItem className="w-100">
-                                    <Grid size={15} />
-                                    <span className="align-middle ms-50">Excel</span>
-                                </DropdownItem>
-                                <DropdownItem className="w-100">
-                                    <File size={15} />
-                                    <span className="align-middle ms-50">PDF</span>
-                                </DropdownItem>
-                                <DropdownItem className="w-100">
-                                    <Copy size={15} />
-                                    <span className="align-middle ms-50">Copy</span>
-                                </DropdownItem>
-                            </DropdownMenu>
-                        </UncontrolledButtonDropdown>
-
-                        
-                    </div>
+                    
                 </CardHeader>
 
                 <Row className="px-1 mt-1 gy-1">

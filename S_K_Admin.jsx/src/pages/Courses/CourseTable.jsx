@@ -58,7 +58,6 @@ const toGregorianISO = (dateObject) => {
   }
 };
 
-// یک رشته ISO میلادی که از بک‌اند اومده رو برای نمایش به شمسی تبدیل می‌کنه
 const toJalaliDisplay = (isoString, withTime = false) => {
   if (!isoString) return "-";
   try {
@@ -794,34 +793,7 @@ const CourseTable = () => {
         <CardHeader className='flex-md-row flex-column align-md-items-center align-items-start border-bottom'>
           <CardTitle tag='h4'>لیست دوره‌ها</CardTitle>
           <div className='d-flex mt-md-0 mt-1'>
-            <UncontrolledButtonDropdown>
-              <DropdownToggle color='secondary' caret outline>
-                <Share size={15} />
-                <span className='align-middle ms-50'>Export</span>
-              </DropdownToggle>
-              <DropdownMenu>
-                <DropdownItem className='w-100'>
-                  <Printer size={15} />
-                  <span className='align-middle ms-50'>Print</span>
-                </DropdownItem>
-                <DropdownItem className='w-100' onClick={() => downloadCSV(tableData)}>
-                  <FileText size={15} />
-                  <span className='align-middle ms-50'>CSV</span>
-                </DropdownItem>
-                <DropdownItem className='w-100'>
-                  <Grid size={15} />
-                  <span className='align-middle ms-50'>Excel</span>
-                </DropdownItem>
-                <DropdownItem className='w-100'>
-                  <File size={15} />
-                  <span className='align-middle ms-50'>PDF</span>
-                </DropdownItem>
-                <DropdownItem className='w-100'>
-                  <Copy size={15} />
-                  <span className='align-middle ms-50'>Copy</span>
-                </DropdownItem>
-              </DropdownMenu>
-            </UncontrolledButtonDropdown>
+       
             <Button className='ms-2' color='primary' onClick={handleModal}>
               <Plus size={15} />
               <span className='align-middle ms-50'>افزودن دوره </span>
@@ -844,21 +816,20 @@ const CourseTable = () => {
           </Col>
         </Row>
         <div className='react-dataTable react-dataTable-selectable-rows'>
-          <DataTable
-            noHeader
-            pagination
-            paginationServer
-            selectableRows
-            columns={columns}
-            paginationTotalRows={totalCount}
-            paginationPerPage={rowsOfPage}
-            progressPending={isLoading || isFetching}
-            className='react-dataTable'
-            sortIcon={<ChevronDown size={10} />}
-            paginationComponent={CustomPagination}
-            paginationDefaultPage={pageNumber - 1}
-            selectableRowsComponent={BootstrapCheckbox}
-            data={tableData} />
+         <DataTable
+  noHeader
+  pagination
+  paginationServer
+  columns={columns}
+  paginationTotalRows={totalCount}
+  paginationPerPage={rowsOfPage}
+  progressPending={isLoading || isFetching}
+  className="react-dataTable"
+  sortIcon={<ChevronDown size={10} />}
+  paginationComponent={CustomPagination}
+  paginationDefaultPage={pageNumber - 1}
+  data={tableData}
+/>
         </div>
       </Card>
       <AddNewModal open={modal} handleModal={handleModal} handleAddCourse={handleAddCourse} />

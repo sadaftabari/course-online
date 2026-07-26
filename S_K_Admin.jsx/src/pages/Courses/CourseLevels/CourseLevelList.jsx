@@ -124,7 +124,7 @@ export const CourseLevelList = ({ data }) => {
 
     const handleDelete = (id) => {
         if (window.confirm("از حذف این سطح اطمینان دارید؟")) {
-            // deleteCourseLevel(id);
+          
         }
     };
 
@@ -222,19 +222,19 @@ export const CourseLevelList = ({ data }) => {
                 </div>
             )
         },
-        {
-            name: "عملیات",
-            allowOverflow: true,
-            cell: (row) => (
-                <Button.Ripple
-                    color="flat-danger"
-                    className="btn-icon"
-                    onClick={() => handleDelete(row.id)}
-                >
-                    <Trash size={15} />
-                </Button.Ripple>
-            )
-        }
+        // {
+        //     name: "عملیات",
+        //     allowOverflow: true,
+        //     cell: (row) => (
+        //         <Button.Ripple
+        //             color="flat-danger"
+        //             className="btn-icon"
+        //             onClick={() => handleDelete(row.id)}
+        //         >
+        //             <Trash size={15} />
+        //         </Button.Ripple>
+        //     )
+        // }
     ];
 
     const handleFilter = (e) => {

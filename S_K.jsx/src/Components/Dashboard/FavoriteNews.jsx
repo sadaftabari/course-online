@@ -75,13 +75,16 @@ const NewsRow = ({ ne, onViewDetails, onDelete }) => {
       </div>
 
       {/* image + title */}
-      <div className="flex-1">
+      <div className="flex-1 flex ">
         <div className="flex items-center gap-3 justify-end">
-          <img
-            src={ne.currentImageAddressTumb}
-            alt={ne.title}
-            className="w-[70px] h-[50px] rounded-lg object-cover border border-gray-200 dark:border-gray-700"
-          />
+      <img
+  src={ne.currentImageAddressTumb || "/news-placeholder.jpg"}
+  alt={ne.title}
+  onError={(e) => {
+    e.target.src = "/news-placeholder.jpg"
+  }}
+  className="w-[70px] h-[50px] rounded-lg object-cover border border-gray-200 dark:border-gray-700"
+/>
 
           <span className="font-semibold text-gray-900 dark:text-white truncate">
             {ne.title}

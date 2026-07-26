@@ -32,8 +32,8 @@ const News = () => {
   const searchDebounceRef = useRef(null);
 
   const sorts = [
-    { title: "جدیدترین", sortingCol: "InsertDate", sortType: "DESC" },
-    { title: "قدیمی ترین", sortingCol: "InsertDate", sortType: "ASC" },
+    { title: "جدیدترین", sortingCol: "insertDate", sortType: "DESC" },
+    { title: "قدیمی ترین", sortingCol: "insertDate", sortType: "ASC" },
   ];
 
   useEffect(() => {
@@ -402,17 +402,7 @@ const News = () => {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
-                <LayoutGrid
-                  color="white"
-                  className="bg-[#9B0EE1] w-8 h-8 p-1 rounded-lg"
-                />
-
-                <Menu
-                  color="#9B0EE1"
-                  className="w-8 h-8 p-1 rounded-lg shadow"
-                />
-              </div>
+            
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 md:px-0">
