@@ -73,12 +73,11 @@ console.log("data,",data);
           <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
 
             <CardTitle tag="h2" className="fw-bold mb-1">
-              Welcome 👋
+              خوش آمدید 👋
             </CardTitle>
 
             <CardText className="mb-2">
-              Please sign-in to your account
-            </CardText>
+لطفا به حساب خود وارد شوید            </CardText>
 
             <Formik
               initialValues={{
@@ -144,7 +143,7 @@ console.log("data,",data);
                     block
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? "Loading..." : "Sign in"}
+                    {isSubmitting ? "در حال ورود..." : "ورود"}
                   </Button>
 
                 </Form>

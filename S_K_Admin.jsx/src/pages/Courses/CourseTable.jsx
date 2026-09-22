@@ -50,7 +50,6 @@ import toast from 'react-hot-toast';
 const toGregorianISO = (dateObject) => {
   if (!dateObject) return "";
   try {
-    // dateObject می‌تونه یک instance از DateObject باشه (چیزی که DatePicker برمی‌گردونه)
     const jsDate = dateObject?.toDate ? dateObject.toDate() : new Date(dateObject);
     return jsDate.toISOString();
   } catch (err) {
@@ -190,7 +189,7 @@ const AddNewModalForm = ({
   };
 
   const isLastStep = activeStep === steps.length - 1;
-const quillModules = useMemo(() => ({
+ const quillModules = useMemo(() => ({
     toolbar: {
         container: [
             [{ header: [1, 2, 3, false] }],
@@ -224,7 +223,7 @@ const quillModules = useMemo(() => ({
             },
         },
     },
-}), []);
+ }), []);
   return (
     <Form>
       <ModalBody>

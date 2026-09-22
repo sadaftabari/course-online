@@ -15,7 +15,7 @@ const queryClient = new QueryClient({
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
-      staleTime: 1000 * 60 * 5, // 5 دقیقه
+      staleTime: 1000 * 60 * 5,
     },
   },
 });

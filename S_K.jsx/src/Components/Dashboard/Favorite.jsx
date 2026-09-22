@@ -1,4 +1,3 @@
-// MyFavoriteCourses.jsx
 import {
   Home,
   Moon,

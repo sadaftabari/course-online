@@ -8,7 +8,6 @@ const Enter = ({ userData, setUserData }) => {
         userData?.twoStepAuth === true
     );
 
-    // ** مراحل: idle | need-telegram | enter-email
     const [step, setStep] = useState("idle");
 
     const [phoneOrGmail, setPhoneOrGmail] = useState(
