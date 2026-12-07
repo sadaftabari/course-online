@@ -41,8 +41,7 @@ const errorClass =
                 receiveMessageEvent: userData?.receiveMessageEvent ?? false,
                 latitude: userData.latitude|| "",
                 longitude: userData.longitude|| "",
-                linkdinProfile: values.linkdinProfile|| "",
-                telegramLink: values.telegramLink|| "",
+              
             });
             const userdata = await GetUserDetail();
 

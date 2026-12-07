@@ -40,7 +40,6 @@ export const DashboardProfileInfo = ({ userData, setUserData }) => {
                 birthDay: normalizeBirthDayForApi(values?.birthDay),
                 gender: values.gender,
                 linkdinProfile: userData.linkdinProfile || "",
-                telegramLink: userData.telegramLink || "",
                 receiveMessageEvent: userData?.receiveMessageEvent ?? false,
                 latitude: userData.latitude || "",
                 longitude: userData.longitude || "",

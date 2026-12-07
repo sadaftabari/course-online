@@ -53,7 +53,6 @@ export const DashboardProfileMap = ({ userData, setUserData }) => {
         birthDay: userData?.birthDay || "2000-01-01",
         gender: userData?.gender ? "male" : "female",
         linkdinProfile: userData.linkdinProfile || "",
-        telegramLink: userData.telegramLink || "",
         receiveMessageEvent: userData?.receiveMessageEvent ?? false,
         latitude: pos.lat,
         longitude: pos.lng,
