@@ -80,34 +80,36 @@ export default function VoiceInput() {
     setSpeaking(false);
   };
 
-  const askAI = async (prompt) => {
-    try {
-      setAiLoading(true);
 
-      const response = await fetch(
-        "https://router.huggingface.co/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${import.meta.env.VITE_HF_TOKEN}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "meta-llama/Llama-3.1-8B-Instruct",
-            messages: [{ role: "user", content: prompt }],
-            max_tokens: 200,
-          }),
-        }
-      );
+const askAI = async (prompt) => {
+  try {
+    setAiLoading(true);
 
-      const data = await response.json();
-      setAnswer(data.choices[0].message.content);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setAiLoading(false);
+    const response = await fetch(
+      "/.netlify/functions/ask-ai",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ prompt }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed");
     }
-  };
+
+    setAnswer(data.choices[0].message.content);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setAiLoading(false);
+  }
+};
+
 
   const convertAudio = async () => {
     if (!audio) return;
